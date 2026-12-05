@@ -37,9 +37,10 @@ flowchart LR
   H --> F --> V
   I[Markdown / ZIP import] --> N[features/notebooks + features/import]
   N -->|sections and note/task APIs| H
+  U[CSV / Excel upload] -->|multipart/form-data| R
 ```
 
-开发时 Vite 将 `/api` 代理到 `http://127.0.0.1:8788`（`vite.config.ts`）；Pages Functions 服务由 `npm run dev:api` 启动。笔记导入通过浏览器处理 Markdown/ZIP，再调用 API 持久化，不存在独立导入服务。
+开发时 Vite 将 `/api` 代理到 `http://127.0.0.1:8788`（`vite.config.ts`）；Pages Functions 服务由 `npm run dev:api` 启动。笔记导入通过浏览器处理 Markdown/ZIP，再调用 API 持久化；日程 CSV/Excel 通过 `/api/tasks/import` 在 Pages Function 中解析并逐行复用任务创建契约。
 
 主要 API 域：任务（列表/增改删/切换/撤销）、分类、统计、Dashboard 今日数据。统计使用 D1 查询并按请求时区汇总完成时间。
 

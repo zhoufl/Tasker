@@ -35,6 +35,7 @@
 | 方法 | 路径 | 契约概要 |
 | --- | --- | --- |
 | GET, POST | `/api/tasks` | 列表/创建。筛选包括 `sectionId`, `status`, `priority`, `date`, `from`, `to`, `inbox`, `unscheduled`, `includeDone`, `kind=planner\|vault`, `summary`, `q`。创建通过 `Idempotency-Key` 幂等。 |
+| POST | `/api/tasks/import` | multipart/form-data 的 `file` 字段上传 CSV、XLSX 或 XLS；需要 `Idempotency-Key`。首个工作表/首行表头作为数据源，支持 title（必需）及 date、start_time、end_time、notes、priority、status、type、is_all_day、section_id 列，也支持常用中文列名。最多 5 MB、500 条；响应逐行返回 id/undoToken 或错误，不回滚其他成功行。 |
 | GET, PATCH, DELETE | `/api/tasks/:id` | 读取/修改/软删除任务。PATCH 输入包含编辑字段及 `expectedRevision`；写操作可能返回撤销 token。 |
 | PATCH | `/api/tasks/:id/toggle` | 切换完成状态；检查修订版本并可能生成重复任务后续项。 |
 | POST | `/api/undo/:token` | 撤销对应变更；收据缺失 404，若当前记录/后续项已变化则 409。 |
@@ -44,6 +45,8 @@
 | GET | `/api/dashboard/today` | Dashboard 今日数据（路由在 `functions/api/dashboard/today.ts`）。 |
 
 任务列表成功结果为数组（由 `data` 包裹）。`summary=true` 返回截短 notes 和 `truncated` 标记；详情/完整查询才适合编辑。筛选与排序细节以 `functions/api/tasks/index.ts` 为准。
+
+批量导入调用方以 `FormData` 上传，不要手动设置 multipart 的 `Content-Type`（需由运行时填写 boundary）。每个数据行沿用任务创建校验，并由批次幂等键加原始行号构造行级 `create_key`；重传同一批次可安全重试。返回 `imported`、`failed` 和按原始行号排列的 `results`；部分失败时成功记录保留。Excel 读取首个工作表，表头和值采用任务 API 约定的字段名及枚举值。
 
 ## 修改接口/模型时
 
