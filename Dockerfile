@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-COPY . .
+COPY tasker-web .
 RUN npm run build
 
 EXPOSE 8788
