@@ -2,7 +2,7 @@ FROM node:22-bookworm-slim
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY tasker-web/package*.json ./
 RUN npm ci
 
 COPY tasker-web .
