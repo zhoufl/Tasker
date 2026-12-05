@@ -46,7 +46,7 @@
 
 任务列表成功结果为数组（由 `data` 包裹）。`summary=true` 返回截短 notes 和 `truncated` 标记；详情/完整查询才适合编辑。筛选与排序细节以 `functions/api/tasks/index.ts` 为准。
 
-批量导入调用方以 `FormData` 上传，不要手动设置 multipart 的 `Content-Type`（需由运行时填写 boundary）。每个数据行沿用任务创建校验，并由批次幂等键加原始行号构造行级 `create_key`；重传同一批次可安全重试。返回 `imported`、`failed` 和按原始行号排列的 `results`；部分失败时成功记录保留。Excel 读取首个工作表，表头和值采用任务 API 约定的字段名及枚举值。
+批量导入调用方以 `FormData` 上传，不要手动设置 multipart 的 `Content-Type`（需由运行时填写 boundary）。Web 界面入口位于「日历」页筛选栏下方。每个数据行沿用任务创建校验，并由批次幂等键加原始行号构造行级 `create_key`；重传同一批次可安全重试。返回 `imported`、`failed` 和按原始行号排列的 `results`；部分失败时成功记录保留。Excel 读取首个工作表，表头和值采用任务 API 约定的字段名及枚举值。
 
 ## 修改接口/模型时
 

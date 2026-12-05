@@ -23,13 +23,13 @@ async function readJson<T>(response: Response, path: string) {
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit) {
+  const headers = new Headers(init?.headers)
+  if (!(init?.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (!headers.has('X-Tasker-Time-Zone'))
+    headers.set('X-Tasker-Time-Zone', Intl.DateTimeFormat().resolvedOptions().timeZone)
   const response = await fetch(path, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Tasker-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone,
-      ...init?.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {

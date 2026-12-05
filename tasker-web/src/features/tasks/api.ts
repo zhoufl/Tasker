@@ -2,6 +2,19 @@ import { apiRequest, buildQuery } from '../../lib/api'
 import type { Task, TaskFilters, TaskInput } from './types'
 
 export type Mutation = { ok?: boolean; undoToken?: string }
+export type ImportResult = { row: number; id?: number; undoToken?: string; error?: string }
+export type ImportReport = { imported: number; failed: number; results: ImportResult[] }
+
+export function importTasks(file: File, requestKey: string) {
+  const form = new FormData()
+  form.append('file', file)
+  return apiRequest<ImportReport>('/api/tasks/import', {
+    method: 'POST',
+    headers: { 'Idempotency-Key': requestKey },
+    body: form,
+  })
+}
+
 export function listTasks(filters: TaskFilters = {}, signal?: AbortSignal) {
   return apiRequest<Task[]>(
     '/api/tasks' + buildQuery({ ...filters, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),

@@ -15,7 +15,7 @@ import {
 } from '../features/shortcuts'
 import { getStatsOverview } from '../features/stats/api'
 import { createNotebookActions } from '../features/notebooks/actions'
-import { createTask, deleteTask, listTasks, undoChange, updateTask, type Mutation } from '../features/tasks/api'
+import { createTask, deleteTask, listTasks, undoChange, updateTask, type ImportReport, type Mutation } from '../features/tasks/api'
 import type { Task, TaskInput } from '../features/tasks/types'
 import { CalendarView } from '../views/CalendarView'
 import { DashboardView } from '../views/DashboardView'
@@ -143,6 +143,12 @@ export default function App() {
       remember(result, '创建：' + input.title)
       return result.id
     }, refreshPlanner)
+  }
+  async function completeImport(report: ImportReport) {
+    for (const result of report.results) {
+      if (result.undoToken) remember({ undoToken: result.undoToken }, `导入第 ${result.row} 行`)
+    }
+    await refreshPlanner()
   }
   const actions = {
     onCreateTask: async (input: TaskInput) => {
@@ -385,6 +391,7 @@ export default function App() {
           <CalendarView
             {...common}
             tasks={tasks}
+            onImported={completeImport}
             selectedDate={selected}
             month={selected?.slice(0, 7) ?? (month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : monthKey())}
             onSelect={(date, month) => navigate(viewUrl('calendar', { date, month }))}

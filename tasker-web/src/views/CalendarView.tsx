@@ -8,6 +8,7 @@ import { TaskForm } from '../components/TaskForm'
 import type { Section } from '../features/sections/types'
 import type { Task, TaskInput, TaskPriority, TaskStatus } from '../features/tasks/types'
 import { sortTasks } from '../features/tasks/utils'
+import { importTasks, type ImportReport } from '../features/tasks/api'
 import { addMonths, formatDateKey, formatMonthLabel, getMonthCalendarDays, monthKey } from '../lib/dates'
 
 type CalendarViewProps = {
@@ -17,15 +18,21 @@ type CalendarViewProps = {
   sections: Section[]
   tasks: Task[]
   onCreateTask: (input: TaskInput) => Promise<void>
+  onImported: (report: ImportReport) => Promise<void>
 }
 
 const statuses: Array<'all' | TaskStatus> = ['all', 'pending', 'in_progress', 'done', 'cancelled', 'postponed']
 const priorities: Array<'all' | TaskPriority> = ['all', 'low', 'normal', 'high', 'urgent']
 
-export function CalendarView({ sections, tasks, onCreateTask, selectedDate, month, onSelect }: CalendarViewProps) {
+export function CalendarView({ sections, tasks, onCreateTask, onImported, selectedDate, month, onSelect }: CalendarViewProps) {
   const [sectionId, setSectionId] = useState<number | null>(null)
   const [status, setStatus] = useState<'all' | TaskStatus>('all')
   const [priority, setPriority] = useState<'all' | TaskPriority>('all')
+  const [file, setFile] = useState<File | null>(null)
+  const [requestKey, setRequestKey] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState('')
+  const [report, setReport] = useState<ImportReport | null>(null)
   const calendarDays = getMonthCalendarDays(month)
   const currentMonth = monthKey()
   const visibleTasks = tasks.filter((task) => {
@@ -36,6 +43,21 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
     return true
   })
   const selectedTasks = selectedDate ? sortTasks(visibleTasks.filter((task) => task.date === selectedDate)) : []
+
+  async function submitImport() {
+    if (!file || importing) return
+    setImporting(true)
+    setImportError('')
+    try {
+      const result = await importTasks(file, requestKey)
+      setReport(result)
+      await onImported(result)
+    } catch (cause) {
+      setImportError(cause instanceof Error ? cause.message : '导入失败，请重试')
+    } finally {
+      setImporting(false)
+    }
+  }
 
   return (
     <section className="view">
@@ -93,6 +115,39 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
           ))}
         </select>
       </div>
+
+      <section className="card card--pad calendar-import" aria-labelledby="calendar-import-title">
+        <div>
+          <h3 id="calendar-import-title" className="card-title">批量导入日程</h3>
+          <p className="view-description">选择 CSV、Excel（.xlsx/.xls）文件。表头必需包含「标题」或 title；日期使用 YYYY-MM-DD，时间使用 HH:mm。</p>
+          <p className="calendar-import__fields">可选列：日期、开始时间、结束时间、备注、优先级、状态、类型、全天、分类编号。优先级和状态请使用 API 值，如 normal、pending。</p>
+        </div>
+        <div className="inline-actions">
+          <input
+            aria-label="选择 CSV 或 Excel 文件"
+            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+            className="input"
+            onChange={(event) => {
+              const next = event.target.files?.[0] ?? null
+              setFile(next)
+              setRequestKey(next ? crypto.randomUUID() : '')
+              setReport(null)
+              setImportError('')
+            }}
+            type="file"
+          />
+          <button className="button button--primary" disabled={!file || importing} onClick={submitImport} type="button">
+            {importing ? '正在导入…' : '导入文件'}
+          </button>
+        </div>
+        {importError && <p className="form-error" role="alert">{importError}</p>}
+        {report && <div className="calendar-import__report" role="status">
+          <strong>已导入 {report.imported} 条，失败 {report.failed} 条</strong>
+          {report.results.filter((result) => result.error).map((result) => (
+            <p key={result.row}>第 {result.row} 行：{result.error}</p>
+          ))}
+        </div>}
+      </section>
 
       <div className="calendar-layout">
         <div className="card calendar-card">

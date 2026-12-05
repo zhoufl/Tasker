@@ -1385,6 +1385,21 @@ kbd {
   gap: 10px;
 }
 
+.calendar-import {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.calendar-import .card-title { margin: 0 0 6px; }
+.calendar-import .view-description,
+.calendar-import__fields { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
+.calendar-import__fields { font-size: 12px; }
+.calendar-import .inline-actions { align-items: center; flex-wrap: wrap; }
+.calendar-import input[type="file"] { max-width: 100%; }
+.calendar-import__report { border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+.calendar-import__report p { margin: 5px 0 0; color: var(--text-secondary); }
+
 .calendar-monthbar {
   display: flex;
   align-items: center;
