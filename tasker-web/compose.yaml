@@ -1,6 +1,6 @@
 services:
   tasker:
-    build: .
+    build: ..
     container_name: tasker
     restart: unless-stopped
     ports:
