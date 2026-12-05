@@ -34,23 +34,23 @@ export function NotebookSidebar({
   }
 
   return (
-    <aside className="obsidian-vault__folders" aria-label="Markdown folders">
+    <aside className="obsidian-vault__folders" aria-label="Markdown 文件夹">
       <ObsidianDropzone
         compact
-        buttonLabel="New folder"
-        description="Drop a ZIP or .md files to create a folder."
+        buttonLabel="新建文件夹"
+        description="拖放 ZIP 压缩包或 .md 文件以创建文件夹。"
         onImport={onImport}
-        title="Import"
+        title="导入笔记"
       />
       <div className="obsidian-vault__quick-create">
         <input
-          aria-label="New vault name"
+          aria-label="新笔记库名称"
           className="field"
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') void createNotebook()
           }}
-          placeholder="New import name"
+          placeholder="新导入名称"
           value={name}
         />
         <button className="button button--primary" onClick={createNotebook} type="button">
@@ -58,9 +58,9 @@ export function NotebookSidebar({
         </button>
       </div>
       <div className="obsidian-vault__section-list">
-        <p className="obsidian-vault__label">Folders</p>
+        <p className="obsidian-vault__label">文件夹</p>
         {sections.length === 0 ? (
-          <p className="obsidian-vault__empty">No Markdown folders yet.</p>
+          <p className="obsidian-vault__empty">还没有 Markdown 文件夹。</p>
         ) : (
           sections.map((section) => (
             <button
@@ -72,7 +72,7 @@ export function NotebookSidebar({
               <span className="obsidian-vault__folder-accent" style={{ background: section.color }} />
               <span>
                 <strong>{section.name}</strong>
-                <small>{noteCounts.get(section.id) ?? 0} notes</small>
+                <small>{noteCounts.get(section.id) ?? 0} 篇笔记</small>
               </span>
             </button>
           ))

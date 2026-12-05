@@ -16,7 +16,7 @@ export function addDays(dateKey: string, days: number) {
 }
 
 export function formatShortDate(dateKey: string) {
-  return `${formatDateKey(dateKey)} ${new Intl.DateTimeFormat('en-GB', {
+  return `${formatDateKey(dateKey)} ${new Intl.DateTimeFormat('zh-CN', {
     weekday: 'short',
   }).format(new Date(`${dateKey}T00:00:00`))}`
 }
@@ -27,11 +27,11 @@ export function formatDateKey(dateKey: string | null) {
   }
 
   const [year, month, day] = dateKey.split('-')
-  return `${day}/${month}/${year.slice(2)}`
+  return `${year}年${Number(month)}月${Number(day)}日`
 }
 
 export function formatMonthLabel(monthKey: string) {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat('zh-CN', {
     month: 'long',
     year: 'numeric',
   }).format(new Date(`${monthKey}-01T00:00:00`))

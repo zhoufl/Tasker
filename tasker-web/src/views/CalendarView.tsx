@@ -41,24 +41,24 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Calendar</p>
-          <h2 className="view-title">Calendar View</h2>
-          <p className="view-description">Month view with section colors, day summaries and quick creation.</p>
+          <p className="view-eyebrow">日历</p>
+          <h2 className="view-title">日历视图</h2>
+          <p className="view-description">按月查看任务，使用分类颜色和每日摘要，也可快速创建任务。</p>
         </div>
       </div>
 
       <div className="calendar-monthbar card card--pad">
         <div>
-          <p className="view-eyebrow">Viewing month</p>
+          <p className="view-eyebrow">当前月份</p>
           <h3 className="calendar-monthbar__title">{formatMonthLabel(month)}</h3>
-          <p className="calendar-monthbar__meta">Current month: {formatMonthLabel(currentMonth)}</p>
+          <p className="calendar-monthbar__meta">当前月份：{formatMonthLabel(currentMonth)}</p>
         </div>
         <div className="inline-actions">
           <button className="button" onClick={() => onSelect(null, addMonths(month, -1))} type="button">
             Previous
           </button>
           <button className="button button--primary" onClick={() => onSelect(null, currentMonth)} type="button">
-            Current month
+            当前月份
           </button>
           <button className="button" onClick={() => onSelect(null, addMonths(month, 1))} type="button">
             Next
@@ -69,26 +69,26 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
       <div className="calendar-toolbar card card--pad">
         <SectionPicker filter sections={sections} value={sectionId} onChange={setSectionId} />
         <select
-          aria-label="Filter by status"
+          aria-label="按状态筛选"
           className="select"
           onChange={(event) => setStatus(event.target.value as TaskStatus | 'all')}
           value={status}
         >
           {statuses.map((item) => (
             <option key={item} value={item}>
-              {item === 'all' ? 'all statuses' : item}
+              {item === 'all' ? '所有状态' : (({ pending: '待办', in_progress: '进行中', done: '已完成', cancelled: '已取消', postponed: '已延期' } as Record<string, string>)[item] ?? item)}
             </option>
           ))}
         </select>
         <select
-          aria-label="Filter by priority"
+          aria-label="按优先级筛选"
           className="select"
           onChange={(event) => setPriority(event.target.value as TaskPriority | 'all')}
           value={priority}
         >
           {priorities.map((item) => (
             <option key={item} value={item}>
-              {item === 'all' ? 'all priorities' : item}
+              {item === 'all' ? '所有优先级' : (({ low: '低', normal: '普通', high: '高', urgent: '紧急' } as Record<string, string>)[item] ?? item)}
             </option>
           ))}
         </select>
@@ -97,7 +97,7 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
       <div className="calendar-layout">
         <div className="card calendar-card">
           <div className="calendar-weekdays">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+            {['周一', '周二', '周三', '周四', '周五', '周六', '周日'].map((day) => (
               <span key={day}>{day}</span>
             ))}
           </div>
@@ -130,7 +130,7 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
                         {task.title}
                       </span>
                     ))}
-                    {dayTasks.length > 3 && <span className="calendar-more">+{dayTasks.length - 3} more</span>}
+                    {dayTasks.length > 3 && <span className="calendar-more">另有 {dayTasks.length - 3} 项</span>}
                   </span>
                 </button>
               )
@@ -140,26 +140,26 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
 
         <aside className="card card--pad">
           <h3 className="card-title">
-            {selectedDate ? `Create on ${formatDateKey(selectedDate)}` : 'Select a day'}
+            {selectedDate ? `在 ${formatDateKey(selectedDate)} 创建任务` : '选择日期'}
           </h3>
           {selectedDate ? (
             <TaskForm
               compact
               defaults={{ date: selectedDate }}
               sections={sections}
-              submitLabel="Add task"
+              submitLabel="添加任务"
               onSubmit={(input) => onCreateTask({ ...input, date: selectedDate })}
             />
           ) : (
-            <EmptyState title="No day selected" detail="Click a calendar day to create a dated task." />
+            <EmptyState title="尚未选择日期" detail="点击日历中的日期以创建定时任务。" />
           )}
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Day summary
+            当日摘要
           </h3>
           <div className="task-list">
             {selectedTasks.length === 0 ? (
-              <EmptyState title="No tasks" detail="This day has no visible tasks for the current filters." />
+              <EmptyState title="没有任务" detail="当前筛选条件下，这一天没有可显示的任务。" />
             ) : (
               selectedTasks.map((task) => (
                 <div className={`mini-task ${task.type === 'time_block' ? 'is-time-block' : ''}`} key={task.id}>
@@ -174,7 +174,7 @@ export function CalendarView({ sections, tasks, onCreateTask, selectedDate, mont
                   </a>
                   <em>
                     {task.type === 'time_block' ? 'block ' : ''}
-                    {task.start_time ?? 'no time'}
+                    {task.start_time ?? '未定时间'}
                     {task.end_time ? `-${task.end_time}` : ''}
                   </em>
                 </div>

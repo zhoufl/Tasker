@@ -40,7 +40,7 @@ export function SectionsView({
       setName('')
       setDescription('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not create section')
+      setError(cause instanceof Error ? cause.message : '无法创建分类')
     } finally {
       setSubmitting(false)
     }
@@ -50,9 +50,9 @@ export function SectionsView({
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Sections</p>
-          <h2 className="view-title">Areas and projects</h2>
-          <p className="view-description">Group tasks by project and filter your planner by section.</p>
+          <p className="view-eyebrow">分类</p>
+          <h2 className="view-title">领域与项目</h2>
+          <p className="view-description">按项目整理任务，并按分类筛选计划。</p>
         </div>
       </div>
 
@@ -65,21 +65,21 @@ export function SectionsView({
               style={{ '--section-color': section.color } as CSSProperties}
             >
               <h3 className="section-card__name">{section.name}</h3>
-              <p className="section-card__meta">{section.pending_count} pending</p>
+              <p className="section-card__meta">{section.pending_count} 项待办</p>
               {section.description && <p className="view-description">{section.description}</p>}
               <button
                 className="button button--danger"
                 onClick={() => {
                   if (
                     window.confirm(
-                      `Remove ${section.name}? Its tasks move to Inbox and its ${section.note_count} vault entries move to Unfiled notes.`,
+                      `确定删除“${section.name}”吗？其中的任务将移至收集箱，${section.note_count} 篇笔记将移至未归档笔记。`,
                     )
                   )
                     void onDeleteSection(section.id).catch(() => {})
                 }}
                 type="button"
               >
-                Delete
+                删除
               </button>
             </article>
           ))}
@@ -87,14 +87,14 @@ export function SectionsView({
 
         <aside className="sections-panel">
           <div className="card card--pad">
-            <h3 className="card-title">New section</h3>
+            <h3 className="card-title">新建分类</h3>
             <form className="form-grid" onSubmit={handleSubmit}>
               <label className="form-label">
-                Name
+                名称
                 <input className="field" onChange={(event) => setName(event.target.value)} value={name} />
               </label>
               <label className="form-label">
-                Color
+                颜色
                 <input
                   className="field"
                   onChange={(event) => setColor(event.target.value)}
@@ -103,7 +103,7 @@ export function SectionsView({
                 />
               </label>
               <label className="form-label">
-                Description
+                描述
                 <textarea
                   className="textarea"
                   onChange={(event) => setDescription(event.target.value)}
@@ -112,7 +112,7 @@ export function SectionsView({
               </label>
               {error && <p role="alert">{error}</p>}
               <button className="button button--primary" disabled={submitting} type="submit">
-                Create section
+                创建分类
               </button>
             </form>
           </div>

@@ -20,16 +20,16 @@ export function OverdueView({ sections, tasks, onDeleteTask, onToggleTask, onUpd
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Overdue</p>
-          <h2 className="view-title">Recovery queue</h2>
-          <p className="view-description">Move old commitments back into a realistic date.</p>
+          <p className="view-eyebrow">已逾期</p>
+          <h2 className="view-title">逾期任务</h2>
+          <p className="view-description">为逾期事项重新安排可行的日期。</p>
         </div>
       </div>
 
       <div className="card card--pad">
         <div className="task-list">
           {overdue.length === 0 ? (
-            <EmptyState title="No overdue tasks" detail="Everything with a date is current." />
+            <EmptyState title="没有逾期任务" detail="所有有日期的任务都在计划内。" />
           ) : (
             overdue.map((task) => (
               <div className="task-list" key={task.id}>
@@ -46,14 +46,14 @@ export function OverdueView({ sections, tasks, onDeleteTask, onToggleTask, onUpd
                     onClick={() => void onUpdateTask(task.id, { date: todayKey() }).catch(() => {})}
                     type="button"
                   >
-                    Move today
+                    移到今天
                   </button>
                   <button
                     className="button"
                     onClick={() => void onUpdateTask(task.id, { date: addDays(todayKey(), 1) }).catch(() => {})}
                     type="button"
                   >
-                    Move tomorrow
+                    移到明天
                   </button>
                   <button
                     className="button button--danger"

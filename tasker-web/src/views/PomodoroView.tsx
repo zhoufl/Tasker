@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 
 const presets = [
-  { label: '30 minutes', minutes: 30 },
-  { label: '1 hour', minutes: 60 },
-  { label: '2 hours', minutes: 120 },
+  { label: '30 分钟', minutes: 30 },
+  { label: '1 小时', minutes: 60 },
+  { label: '2 小时', minutes: 120 },
 ]
 
 const radius = 108
@@ -104,7 +104,7 @@ export function PomodoroView() {
     }
   }, [isRunning])
   function selectPreset(minutes: number) {
-    if (hasStarted && !isComplete && !window.confirm('Replace the current focus session?')) return
+    if (hasStarted && !isComplete && !window.confirm('替换当前专注时段？')) return
     persist({ duration: minutes * 60, remaining: minutes * 60, deadline: null })
     setIsStopConfirming(false)
   }
@@ -146,14 +146,14 @@ export function PomodoroView() {
     <section className="view pomodoro-view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Focus</p>
-          <h2 className="view-title">Pomodoro timer</h2>
-          <p className="view-description">Choose a focus block and keep the session visible while you work.</p>
+          <p className="view-eyebrow">专注</p>
+          <h2 className="view-title">番茄钟</h2>
+          <p className="view-description">选择专注时长，并在工作时保持计时器可见。</p>
         </div>
       </div>
 
       <div className="pomodoro-shell card card--pad">
-        <div className="pomodoro-ring" aria-label={`${formatTimer(remainingSeconds)} remaining`}>
+        <div className="pomodoro-ring" aria-label={`剩余 ${formatTimer(remainingSeconds)}`}>
           <svg className="pomodoro-ring__svg" viewBox="0 0 260 260" role="img" aria-hidden="true">
             <circle className="pomodoro-ring__track" cx="130" cy="130" r={radius} />
             <circle
@@ -170,43 +170,43 @@ export function PomodoroView() {
             <strong>{formatTimer(remainingSeconds)}</strong>
             <span>
               {isComplete
-                ? 'Session finished'
+                ? '专注结束'
                 : isRunning
-                  ? 'Focus session active'
+                  ? '专注进行中'
                   : hasStarted
-                    ? 'Paused'
-                    : 'Ready to start'}
+                    ? '已暂停'
+                    : '准备开始'}
             </span>
           </div>
         </div>
 
         <div className="pomodoro-controls">
           <button className="button button--primary" onClick={toggleTimer} type="button">
-            {isComplete ? 'Restart' : isRunning ? 'Pause' : hasStarted ? 'Resume' : 'Start'}
+            {isComplete ? '重新开始' : isRunning ? '暂停' : hasStarted ? '继续' : '开始'}
           </button>
           <button className="button button--danger" disabled={!hasStarted} onClick={requestStop} type="button">
-            Stop session
+            结束专注
           </button>
         </div>
 
         {isStopConfirming && (
           <div className="pomodoro-confirm" role="alert">
             <div>
-              <strong>Confirm session reset</strong>
-              <span>This will end the active focus block and reset the timer to {selectedPreset}.</span>
+              <strong>确认重置专注时段</strong>
+              <span>这将结束当前专注并把计时器重置为 {selectedPreset}。</span>
             </div>
             <div className="inline-actions">
               <button className="button button--ghost" onClick={() => setIsStopConfirming(false)} type="button">
-                Keep session
+                继续专注
               </button>
               <button className="button button--danger" onClick={confirmStop} type="button">
-                End session
+                结束专注
               </button>
             </div>
           </div>
         )}
 
-        <div className="pomodoro-presets" aria-label="Focus presets">
+        <div className="pomodoro-presets" aria-label="专注时长预设">
           {presets.map((preset) => (
             <button
               className={`pomodoro-preset ${durationSeconds === preset.minutes * 60 ? 'is-selected' : ''}`}
@@ -221,7 +221,7 @@ export function PomodoroView() {
 
         <div className="pomodoro-custom">
           <label className="form-label" htmlFor="custom-focus-hours">
-            Hours
+            小时
             <input
               className="field pomodoro-custom__input"
               id="custom-focus-hours"
@@ -235,7 +235,7 @@ export function PomodoroView() {
             />
           </label>
           <label className="form-label" htmlFor="custom-focus-minutes">
-            Minutes
+            分钟
             <input
               className="field pomodoro-custom__input"
               id="custom-focus-minutes"
@@ -249,7 +249,7 @@ export function PomodoroView() {
             />
           </label>
           <button className="button" onClick={applyCustomTime} type="button">
-            Set time
+            设置时长
           </button>
         </div>
       </div>

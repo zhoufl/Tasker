@@ -81,14 +81,14 @@ export function TodayView({
       <div className="view-header">
         <div>
           <p className="view-eyebrow">{formatDateKey(today)}</p>
-          <h2 className="view-title">Today Command Center</h2>
+          <h2 className="view-title">今日指挥台</h2>
           <p className="view-description">
-            Progress {completed}/{todayTasks.length}. Next:{' '}
-            {nextTask ? `${nextTask.start_time} ${nextTask.title}` : 'none'}
+            完成进度 {completed}/{todayTasks.length}。下一个任务：{' '}
+            {nextTask ? `${nextTask.start_time} ${nextTask.title}` : '暂无'}
           </p>
         </div>
         <button className="button button--primary" onClick={onOpenPlan} type="button">
-          Plan My Day
+          规划今日
         </button>
       </div>
 
@@ -97,56 +97,56 @@ export function TodayView({
           <div className="stat__value">
             {completed}/{todayTasks.length}
           </div>
-          <div className="stat__label">completed today</div>
+          <div className="stat__label">今日已完成</div>
         </div>
         <div className="card stat">
           <div className="stat__value">{overdue.length}</div>
-          <div className="stat__label">overdue</div>
+          <div className="stat__label">已逾期</div>
         </div>
         <div className="card stat">
           <div className="stat__value">{urgent.length}</div>
-          <div className="stat__label">urgent open</div>
+          <div className="stat__label">紧急待办</div>
         </div>
         <div className="card stat">
           <div className="stat__value">{activeSections.length}</div>
-          <div className="stat__label">active sections</div>
+          <div className="stat__label">有任务的分类</div>
         </div>
       </div>
 
       <div className="command-grid">
         <div className="card card--pad command-card">
-          <h3 className="card-title">Current block</h3>
+          <h3 className="card-title">当前时段</h3>
           {currentBlock ? (
             <div className="command-focus">
               <span className="pill">
                 {currentBlock.start_time} to {currentBlock.end_time}
               </span>
               <strong>{currentBlock.title}</strong>
-              <span>{currentBlock.section_name ?? 'Inbox'}</span>
+              <span>{currentBlock.section_name ?? '收集箱'}</span>
             </div>
           ) : (
-            <p className="view-description">No active timed block right now.</p>
+            <p className="view-description">当前没有进行中的定时任务。</p>
           )}
         </div>
 
         <div className="card card--pad command-card">
-          <h3 className="card-title">Next task</h3>
+          <h3 className="card-title">下一个任务</h3>
           {nextTask ? (
             <div className="command-focus">
-              <span className="pill">{nextTask.start_time ?? 'no time'}</span>
+              <span className="pill">{nextTask.start_time ?? '未定时间'}</span>
               <strong>{nextTask.title}</strong>
-              <span>{nextTask.section_name ?? 'Inbox'}</span>
+              <span>{nextTask.section_name ?? '收集箱'}</span>
             </div>
           ) : (
-            <p className="view-description">No timed task is queued.</p>
+            <p className="view-description">没有已安排时间的任务。</p>
           )}
         </div>
 
         <div className="card card--pad command-card">
-          <h3 className="card-title">Active sections</h3>
+          <h3 className="card-title">进行中的分类</h3>
           <div className="section-chips">
             {activeSections.length === 0 ? (
-              <span className="pill">none</span>
+              <span className="pill">暂无</span>
             ) : (
               activeSections.map(({ section, count }) => (
                 <span className="pill section-chip" key={section.id}>
@@ -163,12 +163,12 @@ export function TodayView({
         <div className="plan-blocks">
           <div className="card card--pad">
             <div className="day-group__title">
-              <span>Timeline</span>
+              <span>时间线</span>
               <span>{timelineTasks.length}</span>
             </div>
             <div className="timeline-list">
               {timelineTasks.length === 0 ? (
-                <EmptyState title="No timed work" detail="Add start/end times or make a task a block." />
+                <EmptyState title="没有定时任务" detail="添加开始和结束时间，或将任务设为时段。" />
               ) : (
                 timelineTasks.map((task) => {
                   const duration = formatDuration(getTaskDurationMinutes(task))
@@ -189,7 +189,7 @@ export function TodayView({
                         />
                         <div>
                           <strong>{task.title}</strong>
-                          <span>{task.type === 'time_block' ? 'block' : (task.section_name ?? 'Inbox')}</span>
+                          <span>{task.type === 'time_block' ? '时段' : (task.section_name ?? '收集箱')}</span>
                         </div>
                       </div>
                     </div>
@@ -203,11 +203,11 @@ export function TodayView({
             <div className="card card--pad plan-block" key={period}>
               <div className="day-group__title">
                 <span>{periodLabels[period]}</span>
-                <span>{periodTasks[period].filter((task) => task.status !== 'done').length} open</span>
+                <span>{periodTasks[period].filter((task) => task.status !== 'done').length} 项待办</span>
               </div>
               <div className="task-list">
                 {periodTasks[period].length === 0 ? (
-                  <EmptyState title="No tasks yet" detail={`Use Plan My Day to fill ${periodLabels[period]}.`} />
+                  <EmptyState title="还没有任务" detail={`使用“规划今日”安排${periodLabels[period]}的任务。`} />
                 ) : (
                   periodTasks[period].map((task) => (
                     <TaskCard
@@ -226,12 +226,12 @@ export function TodayView({
 
           <div className="card card--pad">
             <div className="day-group__title">
-              <span>Today unplanned</span>
+              <span>今日未规划</span>
               <span>{unplannedToday.length}</span>
             </div>
             <div className="task-list">
               {unplannedToday.length === 0 ? (
-                <EmptyState title="Everything is blocked" detail="All open tasks for today are in a day period." />
+                <EmptyState title="任务都已安排" detail="今天所有待办任务都已分配到时段。" />
               ) : (
                 unplannedToday.map((task) => (
                   <TaskCard
@@ -249,17 +249,17 @@ export function TodayView({
         </div>
 
         <aside className="card card--pad">
-          <h3 className="card-title">Add for today</h3>
+          <h3 className="card-title">添加今日任务</h3>
           <TaskForm
             compact
             defaults={{ date: today }}
             sections={sections}
-            submitLabel="Add today"
+            submitLabel="添加到今日"
             onSubmit={(input) => onCreateTask({ ...input, date: today })}
           />
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Urgent
+            紧急任务
           </h3>
           <div className="task-list">
             {urgent.slice(0, 3).map((task) => (
@@ -273,11 +273,11 @@ export function TodayView({
                 onUpdate={onUpdateTask}
               />
             ))}
-            {urgent.length === 0 && <EmptyState title="No urgent tasks" detail="Nothing is marked urgent." />}
+            {urgent.length === 0 && <EmptyState title="没有紧急任务" detail="当前没有标记为紧急的任务。" />}
           </div>
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Overdue
+            已逾期
           </h3>
           <div className="task-list">
             {overdue.slice(0, 4).map((task) => (
@@ -292,7 +292,7 @@ export function TodayView({
               />
             ))}
             {overdue.length === 0 && (
-              <EmptyState title="No overdue tasks" detail="Nice. Nothing is trailing behind." />
+              <EmptyState title="没有逾期任务" detail="很好，所有任务都没有落后。" />
             )}
           </div>
         </aside>

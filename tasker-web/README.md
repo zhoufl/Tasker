@@ -1,20 +1,19 @@
-# Tasker local development
+# Tasker 本地开发指南
 
-For a new local database, run `npm run db:init` once. This uses local D1 only.
-For an existing database, apply only the missing SQL migrations in `migrations/`;
-`schema.sql` does not upgrade existing tables. Do not apply migrations again
-to a database initialized from the current schema.
+初始化新的本地数据库时，运行一次 `npm run db:init`。该命令只会操作本地 D1。
+对于已有数据库，只应用 `migrations/` 中尚未执行的 SQL 迁移；
+`schema.sql` 不会升级已有数据表。对于已按当前结构初始化的数据库，不要重复执行迁移。
 
-Run `npm run dev:api` and `npm run dev` in two terminals from this directory.
-Open the Vite URL (normally http://localhost:5173). Vite proxies `/api` to
-the local Pages Functions server on 127.0.0.1:8788. Both servers are required
-for importing and saving notes. No frontend build is required for this workflow.
+在此目录的两个终端中分别运行 `npm run dev:api` 和 `npm run dev`。
+打开 Vite 提供的地址（通常为 http://localhost:5173）。Vite 会将 `/api` 请求转发至
+127.0.0.1:8788 上的本地 Pages Functions 服务。导入和保存笔记需要同时运行这两个服务。
+此开发流程无需构建前端。
 
-Run `npm test`, `npm run lint`, and `npm run build` to verify changes.
+运行 `npm test`、`npm run lint` 和 `npm run build` 来检查更改。
 
-### Verifying planner changes
+### 检查计划功能更改
 
-These commands were verified with Node 26.13. The build type-checks both the React application and the Pages Functions. To run the desktop and touch browser tests from this directory:
+以下命令已在 Node 26.13 下验证。构建过程会对 React 应用和 Pages Functions 进行类型检查。在此目录运行以下命令，可执行桌面浏览器和触屏浏览器测试：
 
 ```bash
 npm ci
@@ -24,62 +23,54 @@ npm run lint
 npm run test:browser
 ```
 
-The browser command builds the production bundle and starts a local Pages server on a free loopback port. It creates and removes its own D1 database in the system temporary directory. Tests cover failed saves, retry and undo, stale edits, vault recovery, keyboard navigation, touch layouts, recurrence and the local clock.
+浏览器测试命令会构建生产包，并在可用的本地回环端口启动 Pages 服务。它会在系统临时目录中创建并清理专用 D1 数据库。测试覆盖保存失败、重试与撤销、过期编辑、笔记库恢复、键盘导航、触屏布局、重复规则和本地时钟。
 
-### Upgrading the planner database
+### 升级计划数据库
 
-For a database already running the schema through 0005, apply 0006 once. Rehearse the upgrade on a copy and keep a database export before upgrading a live instance. Use the new application build with the upgraded database.
+对于已经应用到 0005 版本结构的数据库，执行一次 0006 迁移。升级线上实例前，请先在副本上演练并导出数据库备份。升级完成后，使用新版应用。
 
 ```bash
 npx wrangler d1 execute tasker-db --local --file=./migrations/0006_planner_integrity.sql
 npx wrangler d1 execute tasker-db --local --command="PRAGMA foreign_key_check"
 ```
 
-A fresh installation initialized by `npm run db:init` already has these tables. Migration 0006 preserves task and note IDs, tag assignments, recurring parents and completion timestamps. Historical installations could retain pointers to previously deleted objects. The upgrade records those original pointers in `migration_0006_unresolved` and keeps the surviving records usable. Check that table when reconciling old data.
+通过 `npm run db:init` 初始化的新安装已包含所需数据表。迁移 0006 会保留任务和笔记 ID、标签关联、重复任务父项以及完成时间。旧版安装可能保留指向已删除对象的引用。升级过程会将原始引用记录到 `migration_0006_unresolved`，并确保现存记录仍可使用。整理旧数据时请检查该表。
 
-Imported Markdown files appear in the vault. Entries from mixed historical imports appear there for review and retain their planner history until classified. Open one and choose **Keep as task** or **Keep as note**. **Create task from note** creates a separate planner task that links back to the file. Deleting a folder moves its files to **Unfiled notes**.
+导入的 Markdown 文件会显示在笔记库中。历史混合导入的条目会保留原有计划记录，并等待归类。打开条目后选择“保留为任务”或“保留为笔记”。“从笔记创建任务”会新建一个链接回源文件的计划任务。删除文件夹时，其中的文件会移至“未归档笔记”。
 
-For a rollout smoke test, create and undo a task, complete a recurring item, import two Markdown files, and navigate away with an unsaved note. Verify the same task IDs, the expected successor date, the vault file count, and draft recovery before releasing the build.
+发布前可进行以下基本检查：创建并撤销一个任务、完成一项重复任务、导入两个 Markdown 文件，并在笔记未保存时离开页面。发布前确认任务 ID 未变、下一项任务日期正确、笔记库文件数量正确且草稿可以恢复。
 
-### Upgrading Obsidian path keys
+### 升级 Obsidian 路径键
 
-For databases without `tasks.source_path_key`, apply the corrected
-`migrations/0004_obsidian_path_key.sql`. It preserves existing notes, including
-duplicates, and leaves their derived keys empty for Unicode-aware matching by
-the API on import. Existing duplicate copies remain accessible and editable by
-ID; imports reuse the oldest matching note instead of creating another copy.
+对于缺少 `tasks.source_path_key` 的数据库，请应用修正版
+`migrations/0004_obsidian_path_key.sql`。迁移会保留现有笔记（包括重复项），并将派生键留空，以便 API 导入时进行 Unicode 感知匹配。重复笔记仍可通过 ID 查看和编辑；导入时会复用最早匹配的笔记，而不会再创建副本。
 
-If the original version of 0004 was already applied (or added the column but
-failed to create its unique index), apply only the repair migration:
+如果已应用 0004 的旧版本（或已添加列但未能创建唯一索引），只需执行修复迁移：
 
 ```bash
 npx wrangler d1 execute tasker-db --local --file=./migrations/0005_repair_obsidian_path_keys.sql
 ```
 
-This resets only derived keys and creates the index if missing. It does not
-delete or merge notes, change their paths, or alter their contents. It is safe
-to rerun. For production, apply the same repair with `--remote` before deploying
-the new API. Avoid imports during the migration/deployment window. Do not rerun
-0004 on a database where the column already exists.
+该迁移只会重置派生键，并在缺少索引时创建索引；不会删除或合并笔记、修改路径或内容，可以安全重复执行。生产环境部署新版 API 前，使用 `--remote` 执行相同修复。迁移和部署期间请暂停导入操作。如果数据库中已存在该列，不要重新执行 0004。
 
-Backend regression tests use Node's built-in SQLite module (Node 22.13+).
+后端回归测试使用 Node 内置 SQLite 模块（Node 22.13 或更高版本）。
 
-## Original Vite template documentation
+## 原始 Vite 模板说明
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+此模板提供了在 Vite 中运行 React 的基础配置，包含 HMR 和部分 ESLint 规则。
 
-Currently, two official plugins are available:
+目前提供两个官方插件：
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## React Compiler
+## React 编译器
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+此模板未启用 React 编译器，因为它会影响开发和构建性能。如需启用，请参阅[相关文档](https://react.dev/learn/react-compiler/installation)。
 
-## Expanding the ESLint configuration
+## 扩展 ESLint 配置
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+如果用于开发生产应用，建议更新配置以启用类型感知的 lint 规则：
 
 ```js
 export default defineConfig([

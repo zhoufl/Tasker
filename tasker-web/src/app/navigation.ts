@@ -28,38 +28,38 @@ export type NavigationGroup = {
 export const navigationGroups: NavigationGroup[] = [
   {
     id: 'daily',
-    label: 'Daily',
+    label: '每日',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: '⌂' },
-      { id: 'today', label: 'Today', icon: '◉' },
-      { id: 'plan', label: 'Plan My Day', icon: '✦' },
-      { id: 'focus', label: 'Focus Timer', icon: '◌' },
+      { id: 'dashboard', label: '总览', icon: '⌂' },
+      { id: 'today', label: '今日', icon: '◉' },
+      { id: 'plan', label: '规划今日', icon: '✦' },
+      { id: 'focus', label: '专注计时', icon: '◌' },
     ],
   },
   {
     id: 'planning',
-    label: 'Planning',
+    label: '计划',
     items: [
-      { id: 'planner', label: 'Stacked Planner', icon: '▤' },
-      { id: 'calendar', label: 'Calendar', icon: '□' },
-      { id: 'upcoming', label: 'Next 7 Days', icon: '↗' },
-      { id: 'overdue', label: 'Overdue', icon: '!' },
+      { id: 'planner', label: '日程列表', icon: '▤' },
+      { id: 'calendar', label: '日历', icon: '□' },
+      { id: 'upcoming', label: '未来 7 天', icon: '↗' },
+      { id: 'overdue', label: '已逾期', icon: '!' },
     ],
   },
   {
     id: 'organize',
-    label: 'Organize',
+    label: '整理',
     items: [
-      { id: 'inbox', label: 'Inbox', icon: '↓' },
-      { id: 'unscheduled', label: 'Unscheduled', icon: '◇' },
-      { id: 'obsidian', label: 'Obsidian Import', icon: 'MD' },
-      { id: 'sections', label: 'Sections', icon: '⬡' },
+      { id: 'inbox', label: '收集箱', icon: '↓' },
+      { id: 'unscheduled', label: '未排期', icon: '◇' },
+      { id: 'obsidian', label: 'Markdown 笔记', icon: 'MD' },
+      { id: 'sections', label: '分类', icon: '⬡' },
     ],
   },
   {
     id: 'system',
-    label: 'System',
-    items: [{ id: 'shortcuts', label: 'Shortcuts', icon: '⌘' }],
+    label: '系统',
+    items: [{ id: 'shortcuts', label: '快捷键', icon: '⌘' }],
   },
 ]
 

@@ -38,13 +38,13 @@ export function formatDuration(minutes: number | null) {
   }
 
   if (minutes < 60) {
-    return `${minutes}m`
+    return `${minutes} 分钟`
   }
 
   const hours = Math.floor(minutes / 60)
   const remaining = minutes % 60
 
-  return remaining > 0 ? `${hours}h ${remaining}m` : `${hours}h`
+  return remaining > 0 ? `${hours} 小时 ${remaining} 分钟` : `${hours} 小时`
 }
 
 export function addMinutesToTime(startTime: string, minutes: number) {
@@ -73,17 +73,17 @@ export function groupPlannerTasks(tasks: Task[]) {
   const groups = [
     {
       key: today,
-      title: `Today - ${formatDateKey(today)}`,
+      title: `今日 - ${formatDateKey(today)}`,
       items: sortTasks(tasks.filter((task) => task.date === today)),
     },
     {
       key: tomorrow,
-      title: `Tomorrow - ${formatDateKey(tomorrow)}`,
+      title: `明天 - ${formatDateKey(tomorrow)}`,
       items: sortTasks(tasks.filter((task) => task.date === tomorrow)),
     },
     {
       key: upcomingDays[0],
-      title: 'Upcoming days',
+      title: '接下来几天',
       days: upcomingDays.map((day) => ({
         key: day,
         title: formatShortDate(day),
@@ -93,7 +93,7 @@ export function groupPlannerTasks(tasks: Task[]) {
     },
     {
       key: restOfWeekStart,
-      title: 'This week',
+      title: '本周',
       items: sortTasks(
         tasks.filter((task) => task.date && task.date >= restOfWeekStart && task.date < nextWeekStart),
       ),
@@ -104,13 +104,13 @@ export function groupPlannerTasks(tasks: Task[]) {
 }
 
 const weekdayLabels: Record<string, string> = {
-  '1': 'Mon',
-  '2': 'Tue',
-  '3': 'Wed',
-  '4': 'Thu',
-  '5': 'Fri',
-  '6': 'Sat',
-  '0': 'Sun',
+  '1': '周一',
+  '2': '周二',
+  '3': '周三',
+  '4': '周四',
+  '5': '周五',
+  '6': '周六',
+  '0': '周日',
 }
 
 export function getTaskWeekday(dateKey: string | null) {
@@ -132,25 +132,25 @@ export function formatRecurrenceLabel(
   let label: string
 
   if (task.recurrence_type === 'daily') {
-    label = interval === 1 ? 'Every day' : `Every ${interval} days`
+    label = interval === 1 ? '每天' : `每 ${interval} 天`
   } else if (task.recurrence_type === 'weekly') {
     const days = normalizeRecurrenceDays(task.recurrence_days, task.date)
       ?.split(',')
       .map((day) => weekdayLabels[day])
       .filter(Boolean)
-      .join(', ')
-    label = `${interval === 1 ? 'Every week' : `Every ${interval} weeks`}${days ? ` on ${days}` : ''}`
+      .join('、')
+    label = `${interval === 1 ? '每周' : `每 ${interval} 周`}${days ? `（${days}）` : ''}`
   } else {
-    label = interval === 1 ? 'Every month' : `Every ${interval} months`
+    label = interval === 1 ? '每月' : `每 ${interval} 个月`
   }
 
-  return task.recurrence_until ? `${label} until ${task.recurrence_until}` : label
+  return task.recurrence_until ? `${label}，截止日期：${task.recurrence_until}` : label
 }
 
 export const periodLabels: Record<DayPeriod, string> = {
-  morning: 'Morning',
-  afternoon: 'Afternoon',
-  night: 'Night',
+  morning: '上午',
+  afternoon: '下午',
+  night: '晚上',
 }
 
 export const dayPeriods = Object.keys(periodLabels) as DayPeriod[]

@@ -9,25 +9,25 @@ type ShortcutsOverlayProps = {
 
 export function ShortcutsOverlay({ shortcuts, onClose }: ShortcutsOverlayProps) {
   return (
-    <Dialog label="Keyboard shortcuts" onClose={onClose} wide>
+    <Dialog label="键盘快捷键" onClose={onClose} wide>
       <div className="modal-header">
         <div>
-          <h2 className="modal-title">Shortcuts</h2>
+          <h2 className="modal-title">快捷键</h2>
         </div>
         <button className="button" onClick={onClose} type="button">
-          Close
+          关闭
         </button>
       </div>
       <div className="shortcut-grid">
         <ShortcutGroup
-          title="Global"
+          title="全局"
           items={shortcutDefinitions
             .filter((shortcut) => shortcut.group === 'Global')
             .map((shortcut) => [shortcuts[shortcut.action], shortcut.description])}
         />
-        <ShortcutGroup title="Navigation" items={navigationShortcuts.map(({ item, key }) => [key, item.label])} />
+        <ShortcutGroup title="导航" items={navigationShortcuts.map(({ item, key }) => [key, item.label])} />
         <ShortcutGroup
-          title="Hovered task"
+          title="悬停任务"
           items={shortcutDefinitions
             .filter((shortcut) => shortcut.group === 'Hovered task')
             .map((shortcut) => [shortcuts[shortcut.action], shortcut.description])}

@@ -44,12 +44,12 @@ export function NotebookEditor({
           <div className="obsidian-vault__note-header">
             <div>
               <p className="obsidian-vault__label">
-                {isDirty ? 'Unsaved changes' : 'Saved'} · {noteWordCount(isEditing ? draft : (note.notes ?? ''))}{' '}
-                words
+                {isDirty ? '有未保存的更改' : '已保存'} · {noteWordCount(isEditing ? draft : (note.notes ?? ''))}{' '}
+                字
               </p>
               <input
                 className="field obsidian-vault__name-input"
-                aria-label="Note path"
+                aria-label="笔记路径"
                 readOnly={!isEditing}
                 disabled={busy}
                 onChange={(event) => onPathChange(event.target.value)}
@@ -65,9 +65,9 @@ export function NotebookEditor({
                   <button
                     className="icon-button icon-button--primary"
                     disabled={busy}
-                    aria-label="Save note"
+                    aria-label="保存笔记"
                     onClick={onSave}
-                    title="Save"
+                    title="保存"
                     type="button"
                   >
                     ✓
@@ -75,33 +75,33 @@ export function NotebookEditor({
                   <button
                     className="icon-button"
                     disabled={busy}
-                    aria-label="Close editor"
+                    aria-label="关闭编辑器"
                     onClick={onCancel}
-                    title="Cancel"
+                    title="取消"
                     type="button"
                   >
                     ×
                   </button>
                 </>
               ) : (
-                <button className="icon-button" aria-label="Edit note" onClick={onEdit} title="Edit" type="button">
+                <button className="icon-button" aria-label="编辑笔记" onClick={onEdit} title="编辑" type="button">
                   ✎
                 </button>
               )}
               <button
-                aria-label="Download Markdown file"
+                aria-label="下载 Markdown 文件"
                 className="icon-button"
                 onClick={onDownload}
-                title="Download .md"
+                title="下载 .md 文件"
                 type="button"
               >
                 ↓
               </button>
               <button
                 className="icon-button"
-                aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                aria-label={isFullscreen ? '退出全屏' : '全屏'}
                 onClick={onFullscreenToggle}
-                title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                title={isFullscreen ? '退出全屏' : '全屏'}
                 type="button"
               >
                 {isFullscreen ? '↙' : '⛶'}
@@ -109,9 +109,9 @@ export function NotebookEditor({
               <button
                 className="icon-button icon-button--danger"
                 disabled={busy}
-                aria-label="Delete note"
+                aria-label="删除笔记"
                 onClick={onDelete}
-                title={`Delete ${fileName(notePath(note))}`}
+                title={`删除 ${fileName(notePath(note))}`}
                 type="button"
               >
                 🗑
@@ -121,7 +121,7 @@ export function NotebookEditor({
           <div className={`obsidian-vault__note-body ${isEditing ? 'is-editing' : ''}`}>
             {isEditing ? (
               <textarea
-                aria-label="Markdown"
+                aria-label="Markdown 格式"
                 disabled={busy}
                 className="textarea obsidian-vault__editor"
                 onChange={(event) => onDraftChange(event.target.value)}
@@ -134,7 +134,7 @@ export function NotebookEditor({
           </div>
         </>
       ) : (
-        <div className="obsidian-vault__empty-note">Select a Markdown file.</div>
+        <div className="obsidian-vault__empty-note">选择一个 Markdown 文件。</div>
       )}
     </article>
   )

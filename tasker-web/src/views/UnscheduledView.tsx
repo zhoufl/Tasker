@@ -29,16 +29,16 @@ export function UnscheduledView({
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Unscheduled</p>
-          <h2 className="view-title">Tasks without a day</h2>
-          <p className="view-description">Assign a date quickly or move tasks into a section.</p>
+          <p className="view-eyebrow">未排期</p>
+          <h2 className="view-title">未安排日期的任务</h2>
+          <p className="view-description">为任务快速设置日期，或将其归入某个分类。</p>
         </div>
       </div>
 
       <div className="card card--pad">
         <div className="task-list">
           {unscheduled.length === 0 ? (
-            <EmptyState title="Nothing floating" detail="All pending tasks have a date." />
+            <EmptyState title="没有待安排任务" detail="所有待办任务都已设置日期。" />
           ) : (
             unscheduled.map((task) => (
               <div className="task-list" key={task.id}>
@@ -55,14 +55,14 @@ export function UnscheduledView({
                     onClick={() => void onUpdateTask(task.id, { date: todayKey() }).catch(() => {})}
                     type="button"
                   >
-                    Move today
+                    移到今天
                   </button>
                   <button
                     className="button"
                     onClick={() => void onUpdateTask(task.id, { date: addDays(todayKey(), 1) }).catch(() => {})}
                     type="button"
                   >
-                    Move tomorrow
+                    移到明天
                   </button>
                   <SectionPicker
                     sections={sections}
@@ -77,7 +77,7 @@ export function UnscheduledView({
       </div>
       {postponed.length > 0 && (
         <section className="card card--pad">
-          <h3>Postponed</h3>
+          <h3>已延期</h3>
           {postponed.map((task) => (
             <div key={task.id}>
               <TaskCard
@@ -87,7 +87,7 @@ export function UnscheduledView({
                 onToggle={onToggleTask}
                 onDelete={onDeleteTask}
               />
-              <p>{task.date ? 'Returns on ' + task.date : 'Choose a return date to schedule this task.'}</p>
+              <p>{task.date ? '返回日期：' + task.date : '选择返回日期以安排此任务。'}</p>
             </div>
           ))}
         </section>

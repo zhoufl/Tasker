@@ -14,20 +14,23 @@ type TaskFormProps = {
 const priorities: TaskPriority[] = ['low', 'normal', 'high', 'urgent']
 const recurrenceTypes: Array<RecurrenceType | 'none'> = ['none', 'daily', 'weekly', 'monthly']
 const weekdays = [
-  { value: '1', label: 'Mon' },
-  { value: '2', label: 'Tue' },
-  { value: '3', label: 'Wed' },
-  { value: '4', label: 'Thu' },
-  { value: '5', label: 'Fri' },
-  { value: '6', label: 'Sat' },
-  { value: '0', label: 'Sun' },
+  { value: '1', label: '周一' },
+  { value: '2', label: '周二' },
+  { value: '3', label: '周三' },
+  { value: '4', label: '周四' },
+  { value: '5', label: '周五' },
+  { value: '6', label: '周六' },
+  { value: '0', label: '周日' },
 ]
+const labels: Record<string, string> = {
+  low: '低', normal: '普通', high: '高', urgent: '紧急', none: '不重复', daily: '每天', weekly: '每周', monthly: '每月',
+}
 
 export function TaskForm({
   sections,
   compact = false,
   defaults = {},
-  submitLabel = 'Create task',
+  submitLabel = '创建任务',
   onSubmit,
 }: TaskFormProps) {
   const [title, setTitle] = useState(defaults.title ?? '')
@@ -94,7 +97,7 @@ export function TaskForm({
       setTitle('')
       setNotes('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save this task')
+      setError(cause instanceof Error ? cause.message : '无法保存此任务')
     } finally {
       setIsSubmitting(false)
     }
@@ -103,24 +106,24 @@ export function TaskForm({
   return (
     <form className="form-grid" onSubmit={handleSubmit}>
       <label className="form-label">
-        Title
+        标题
         <input
           className="field"
           onChange={(event) => setTitle(event.target.value)}
           required
           data-initial-focus
-          placeholder="Capture a task…"
+          placeholder="记录一个任务…"
           value={title}
         />
       </label>
 
       {!compact && (
         <label className="form-label">
-          Notes
+          备注
           <textarea
             className="textarea"
             onChange={(event) => setNotes(event.target.value)}
-            placeholder="Optional notes"
+            placeholder="可选备注"
             value={notes ?? ''}
           />
         </label>
@@ -128,11 +131,11 @@ export function TaskForm({
 
       <div className="form-grid form-grid--columns">
         <label className="form-label">
-          Section
+          分类
           <SectionPicker sections={sections} value={sectionId} onChange={setSectionId} />
         </label>
         <label className="form-label">
-          Priority
+          优先级
           <select
             className="select"
             onChange={(event) => setPriority(event.target.value as TaskPriority)}
@@ -140,7 +143,7 @@ export function TaskForm({
           >
             {priorities.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {labels[item]}
               </option>
             ))}
           </select>
@@ -149,7 +152,7 @@ export function TaskForm({
 
       <div className="form-grid form-grid--columns">
         <label className="form-label">
-          Date
+          日期
           <input
             className="field"
             onChange={(event) => setDate(event.target.value)}
@@ -159,7 +162,7 @@ export function TaskForm({
           />
         </label>
         <label className="form-label">
-          Start
+          开始时间
           <input
             className="field"
             onChange={(event) => setStartTime(event.target.value)}
@@ -172,7 +175,7 @@ export function TaskForm({
       {!compact && (
         <div className="form-grid form-grid--columns">
           <label className="form-label">
-            Repeats
+            重复
             <select
               className="select"
               onChange={(event) => setRecurrenceType(event.target.value as RecurrenceType | 'none')}
@@ -180,13 +183,13 @@ export function TaskForm({
             >
               {recurrenceTypes.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {labels[item]}
                 </option>
               ))}
             </select>
           </label>
           <label className="form-label">
-            Every
+            间隔
             <input
               className="field"
               disabled={recurrenceType === 'none'}
@@ -198,7 +201,7 @@ export function TaskForm({
           </label>
           {recurrenceType === 'weekly' && (
             <div className="form-label">
-              Weekdays
+              重复日期
               <div className="weekday-picker">
                 {weekdays.map((day) => (
                   <button
@@ -215,7 +218,7 @@ export function TaskForm({
             </div>
           )}
           <label className="form-label">
-            Until
+            截止日期
             <input
               className="field"
               disabled={recurrenceType === 'none'}
@@ -233,7 +236,7 @@ export function TaskForm({
         </p>
       )}
       <button className="button button--primary" disabled={isSubmitting} type="submit">
-        {isSubmitting ? 'Saving...' : submitLabel}
+        {isSubmitting ? '正在保存…' : submitLabel}
       </button>
     </form>
   )

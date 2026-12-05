@@ -11,13 +11,13 @@ type RecurrenceModalProps = {
 
 const recurrenceTypes: Array<RecurrenceType | 'none'> = ['none', 'daily', 'weekly', 'monthly']
 const weekdays = [
-  { value: '1', label: 'Mon' },
-  { value: '2', label: 'Tue' },
-  { value: '3', label: 'Wed' },
-  { value: '4', label: 'Thu' },
-  { value: '5', label: 'Fri' },
-  { value: '6', label: 'Sat' },
-  { value: '0', label: 'Sun' },
+  { value: '1', label: '周一' },
+  { value: '2', label: '周二' },
+  { value: '3', label: '周三' },
+  { value: '4', label: '周四' },
+  { value: '5', label: '周五' },
+  { value: '6', label: '周六' },
+  { value: '0', label: '周日' },
 ]
 
 function parseDays(days: string | null, fallbackDate: string | null) {
@@ -71,28 +71,28 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
       })
       onClose()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save recurrence')
+      setError(cause instanceof Error ? cause.message : '无法保存重复规则')
     } finally {
       setIsSaving(false)
     }
   }
 
   return (
-    <Dialog label="Configure recurrence" onClose={onClose}>
+    <Dialog label="设置重复规则" onClose={onClose}>
       <div className="modal-header">
         <div>
-          <h2 className="modal-title">Repeat task</h2>
+          <h2 className="modal-title">重复任务</h2>
           <p className="view-description">{task.title}</p>
         </div>
         <button className="button" onClick={onClose} type="button">
-          Close
+          关闭
         </button>
       </div>
 
       <div className="form-grid">
         {error && <p role="alert">{error}</p>}
         <label className="form-label">
-          Repeats
+          重复
           <select
             className="select"
             onChange={(event) => setRecurrenceType(event.target.value as RecurrenceType | 'none')}
@@ -100,7 +100,7 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
           >
             {recurrenceTypes.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {({ none: '不重复', daily: '每天', weekly: '每周', monthly: '每月' } as Record<string, string>)[item]}
               </option>
             ))}
           </select>
@@ -109,9 +109,9 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
         {recurrenceType !== 'none' && (
           <>
             <label className="form-label">
-              {recurrenceType === 'daily' && 'Repeat every N day(s)'}
-              {recurrenceType === 'weekly' && 'Repeat every N week(s) on'}
-              {recurrenceType === 'monthly' && 'Repeat every N month(s)'}
+              {recurrenceType === 'daily' && '每隔 N 天重复'}
+              {recurrenceType === 'weekly' && '每隔 N 周，于以下日期重复'}
+              {recurrenceType === 'monthly' && '每隔 N 个月重复'}
               <input
                 className="field"
                 min="1"
@@ -123,7 +123,7 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
 
             {recurrenceType === 'weekly' && (
               <div className="form-label">
-                Weekdays
+                重复日期
                 <div className="weekday-picker">
                   {weekdays.map((day) => (
                     <button
@@ -137,19 +137,18 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
                     </button>
                   ))}
                 </div>
-                <span className="field-hint">If no day is selected, Tasker uses the task date weekday.</span>
+                <span className="field-hint">如果未选择日期，将按任务日期对应的星期几重复。</span>
               </div>
             )}
 
             {recurrenceType === 'monthly' && (
               <p className="field-hint">
-                Repeats on the same day of the month. If the month is shorter, Tasker uses the last day of that
-                month.
+                每月在同一日期重复。如果当月天数较少，则使用该月最后一天。
               </p>
             )}
 
             <label className="form-label">
-              Repeat until
+              重复截止日期
               <input
                 className="field"
                 onChange={(event) => setRecurrenceUntil(event.target.value)}
@@ -163,7 +162,7 @@ export function RecurrenceModal({ task, onClose, onUpdateTask }: RecurrenceModal
         {preview && <span className="pill pill--recurring">{preview}</span>}
 
         <button className="button button--primary" disabled={isSaving} onClick={save} type="button">
-          {isSaving ? 'Saving...' : 'Save recurrence'}
+          {isSaving ? '正在保存…' : '保存重复规则'}
         </button>
       </div>
     </Dialog>

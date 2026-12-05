@@ -34,14 +34,14 @@ export function StackedPlannerView({
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Planner</p>
-          <h2 className="view-title">Stacked Planner</h2>
-          <p className="view-description">Grouped by day, ordered by time and priority.</p>
+          <p className="view-eyebrow">计划</p>
+          <h2 className="view-title">日程列表</h2>
+          <p className="view-description">按日期分组，并根据时间和优先级排序。</p>
         </div>
         <div className="inline-actions">
           <SectionPicker filter sections={sections} value={sectionId} onChange={setSectionId} />
           <button className="button" onClick={() => setShowDone((value) => !value)} type="button">
-            {showDone ? 'Hide done' : 'Show done'}
+            {showDone ? '隐藏已完成' : '显示已完成'}
           </button>
         </div>
       </div>
@@ -61,7 +61,7 @@ export function StackedPlannerView({
                     <span>{day.items.length} tasks</span>
                   </div>
                   {day.items.length === 0 ? (
-                    <EmptyState title="Nothing scheduled" detail="This day is open." />
+                    <EmptyState title="没有安排" detail="这一天暂无任务。" />
                   ) : (
                     <div className="task-list">
                       {day.items.map((task) => (
@@ -80,7 +80,7 @@ export function StackedPlannerView({
               ))}
             </div>
           ) : group.items.length === 0 ? (
-            <EmptyState title="Nothing scheduled" detail="This day is open." />
+            <EmptyState title="没有安排" detail="这一天暂无任务。" />
           ) : (
             <div className="task-list">
               {group.items.map((task) => (

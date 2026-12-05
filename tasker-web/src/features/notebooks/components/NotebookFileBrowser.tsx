@@ -51,41 +51,41 @@ export function NotebookFileBrowser({
   }
 
   return (
-    <aside className="obsidian-vault__files" aria-label={`${notebookName} files`}>
+    <aside className="obsidian-vault__files" aria-label={`${notebookName} 文件`}>
       <div className="obsidian-vault__files-heading">
-        <p className="obsidian-vault__label">Files</p>
+        <p className="obsidian-vault__label">文件</p>
         <small>{notes.length} total</small>
       </div>
       <div className="obsidian-vault__search-row">
         <input
-          aria-label="Search notes"
+          aria-label="搜索笔记"
           className="field"
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search path or content…"
+          placeholder="搜索路径或内容…"
           type="search"
           value={query}
         />
         <select
-          aria-label="Sort notes"
+          aria-label="笔记排序"
           className="select"
           onChange={(event) => setSort(event.target.value as NoteSort)}
           value={sort}
         >
-          <option value="path">A–Z</option>
-          <option value="updated">Recent</option>
+          <option value="path">按名称</option>
+          <option value="updated">最近更新</option>
         </select>
       </div>
       {sectionId !== null && (
         <>
           <div className="obsidian-vault__quick-create">
             <input
-              aria-label="New folder name"
+              aria-label="新文件夹名称"
               className="field"
               onChange={(event) => setFolderName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') void createFolder()
               }}
-              placeholder="New folder"
+              placeholder="新文件夹"
               value={folderName}
             />
             <button className="button" onClick={createFolder} type="button">
@@ -94,13 +94,13 @@ export function NotebookFileBrowser({
           </div>
           <div className="obsidian-vault__quick-create">
             <input
-              aria-label="New note path"
+              aria-label="新笔记路径"
               className="field"
               onChange={(event) => setNoteName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') void createNote()
               }}
-              placeholder="New note.md or folder/note.md"
+              placeholder="新建笔记.md 或 文件夹/笔记.md"
               value={noteName}
             />
             <button className="button" onClick={createNote} type="button">
@@ -112,7 +112,7 @@ export function NotebookFileBrowser({
       {response?.error && <p role="alert">{response.error}</p>}
       {visibleNotes.length === 0 ? (
         <p className="obsidian-vault__empty">
-          {query.trim() && !response ? 'Searching…' : notes.length === 0 ? 'This folder is empty.' : `No notes match “${query.trim()}”.`}
+          {query.trim() && !response ? '正在搜索…' : notes.length === 0 ? '此文件夹为空。' : `没有匹配“${query.trim()}”的笔记。`}
         </p>
       ) : (
         groupNotes(visibleNotes, sort).map(([group, groupNotes]) => (

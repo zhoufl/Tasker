@@ -15,7 +15,7 @@ export function useResource<T>(load: () => Promise<T>, enabled = true) {
       }
     } catch (cause) {
       if (latest.current === request)
-        setError(cause instanceof Error ? cause.message : 'Could not load this information')
+        setError(cause instanceof Error ? cause.message : '无法加载此信息')
     }
   }, [load])
   useEffect(() => {

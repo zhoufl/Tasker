@@ -105,7 +105,7 @@ function CandidateGroup({
       </div>
       <div className="task-list">
         {tasks.length === 0 ? (
-          <EmptyState title="Clear" detail="No tasks in this lane." />
+          <EmptyState title="暂无任务" detail="此栏中没有任务。" />
         ) : (
           tasks.map((task) => (
             <div
@@ -115,7 +115,7 @@ function CandidateGroup({
               onDragEnd={onDragEnd}
               onDragStart={(event) => onDragStart(event, task)}
             >
-              <span className="drag-handle">Drag task</span>
+              <span className="drag-handle">拖动任务</span>
               <TaskCard
                 sections={sections}
                 task={task}
@@ -126,7 +126,7 @@ function CandidateGroup({
               <PeriodButtons onAssignPeriod={(period) => onAssignPeriod(task, period)} />
               {task.date && (
                 <button className="button" onClick={() => void onUnschedule(task).catch(() => {})}>
-                  Move to Unscheduled
+                  移至未排期
                 </button>
               )}
             </div>
@@ -168,7 +168,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
       })
       setMove(null)
     } catch (cause) {
-      setMoveError(cause instanceof Error ? cause.message : 'Could not move this task')
+      setMoveError(cause instanceof Error ? cause.message : '无法移动此任务')
     } finally {
       setMoving(false)
     }
@@ -225,7 +225,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
         onDragEnd={handleDragEnd}
         onDragStart={(event) => handleDragStart(event, task)}
       >
-        <span className="drag-handle">Drag task</span>
+        <span className="drag-handle">拖动任务</span>
         <TaskCard
           sections={sections}
           task={task}
@@ -234,7 +234,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
           onUpdate={onUpdateTask}
         />
         <button className="button" onClick={() => void clearPeriod(task, null).catch(() => {})}>
-          Move to Unscheduled
+          移至未排期
         </button>
         <PeriodButtons
           activePeriod={activePeriod}
@@ -250,15 +250,15 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
       <div className="view-header">
         <div>
           <p className="view-eyebrow">{formatDateKey(today)}</p>
-          <h2 className="view-title">Plan My Day</h2>
-          <p className="view-description">Pull overdue, unscheduled and loose tasks into a realistic day plan.</p>
+          <h2 className="view-title">规划今日</h2>
+          <p className="view-description">将逾期、未排期和未归类任务纳入切实可行的每日计划。</p>
         </div>
       </div>
 
       {move && (
-        <Dialog label="Move timed work" onClose={() => setMove(null)}>
+        <Dialog label="移动定时任务" onClose={() => setMove(null)}>
           {moveError && <p role="alert">{moveError}</p>}
-          <h2>Move to {periodLabels[move.period]}</h2>
+          <h2>移动到{periodLabels[move.period]}</h2>
           <form
             className="form-grid"
             onSubmit={async (event) => {
@@ -268,7 +268,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
                 end = String(form.get('end'))
               if (getEffectiveDayPeriod({ ...move.task, start_time: start, day_period: null }) !== move.period) {
                 const field = event.currentTarget.elements.namedItem('start') as HTMLInputElement
-                field.setCustomValidity('Choose a start time in ' + periodLabels[move.period])
+                field.setCustomValidity('请选择' + periodLabels[move.period] + '内的开始时间')
                 field.reportValidity()
                 return
               }
@@ -276,7 +276,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
             }}
           >
             <label>
-              Start
+              开始时间
               <input
                 required
                 className="field"
@@ -286,11 +286,11 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
               />
             </label>
             <label>
-              End
+              结束时间
               <input required={move.task.type === 'time_block'} className="field" type="time" name="end" />
             </label>
             <button className="button" disabled={moving} type="submit">
-              Save times
+              保存时间
             </button>
             <button
               className="button"
@@ -304,22 +304,22 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
                 })
               }
             >
-              Move as untimed work
+              移动为非定时任务
             </button>
             <button className="button" type="button" onClick={() => setMove(null)}>
-              Cancel
+              取消
             </button>
           </form>
         </Dialog>
       )}
       <div className="plan-layout">
         <div className="card card--pad plan-panel">
-          <h3 className="card-title">Candidates</h3>
+          <h3 className="card-title">待安排任务</h3>
           <CandidateGroup
             activeDropZone={activeDropZone}
             sections={sections}
             tasks={candidates.overdue}
-            title="Overdue"
+            title="已逾期"
             onAssignPeriod={assignPeriod}
             onUnschedule={(task) => clearPeriod(task, null)}
             onDragEnd={handleDragEnd}
@@ -336,7 +336,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
             dropZone="unscheduled"
             sections={sections}
             tasks={candidates.unscheduled}
-            title="Unscheduled"
+            title="未排期"
             onAssignPeriod={assignPeriod}
             onUnschedule={(task) => clearPeriod(task, null)}
             onDragEnd={handleDragEnd}
@@ -352,7 +352,7 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
             activeDropZone={activeDropZone}
             sections={sections}
             tasks={candidates.todayUnplanned}
-            title="Today unplanned"
+            title="今日未规划"
             onAssignPeriod={assignPeriod}
             onUnschedule={(task) => clearPeriod(task, null)}
             onDragEnd={handleDragEnd}
@@ -383,11 +383,11 @@ export function PlanMyDayView({ sections, tasks, onDeleteTask, onToggleTask, onU
               >
                 <div className="day-group__title">
                   <span>{periodLabels[period]}</span>
-                  <span>{openCount} open</span>
+                  <span>{openCount} 项待办</span>
                 </div>
                 <div className="task-list">
                   {periodTasks[period].length === 0 ? (
-                    <EmptyState title="No tasks yet" detail={`Assign tasks to ${periodLabels[period]}.`} />
+                    <EmptyState title="还没有任务" detail={`将任务安排到${periodLabels[period]}。`} />
                   ) : (
                     periodTasks[period].map((task) => renderDraggableTask(task, period))
                   )}

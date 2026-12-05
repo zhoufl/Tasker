@@ -16,16 +16,16 @@ export function QuickAddModal({ sections, onClose, onCreateTask }: QuickAddModal
   }
 
   return (
-    <Dialog label="Quick add task" onClose={onClose}>
+    <Dialog label="快速添加任务" onClose={onClose}>
       <div className="modal-header">
         <div>
-          <h2 className="modal-title">Quick add</h2>
+          <h2 className="modal-title">快速添加</h2>
         </div>
         <button className="button" onClick={onClose} type="button">
-          Close
+          关闭
         </button>
       </div>
-      <TaskForm compact sections={sections} submitLabel="Add task" onSubmit={handleSubmit} />
+      <TaskForm compact sections={sections} submitLabel="添加任务" onSubmit={handleSubmit} />
     </Dialog>
   )
 }

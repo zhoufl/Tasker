@@ -78,7 +78,7 @@ export function ProductivityHeatmap({ days, to }: ProductivityHeatmapProps) {
   const months = getMonthKeys(to).map((month) => getMonthCells(month, to, completedByDate))
 
   return (
-    <div className="heatmap" aria-label="Productivity heatmap">
+    <div className="heatmap" aria-label="效率热力图">
       <div className="heatmap__months">
         {months.map((month) => (
           <div className="heatmap__month" key={month.month}>
@@ -86,11 +86,11 @@ export function ProductivityHeatmap({ days, to }: ProductivityHeatmapProps) {
             <div className="heatmap__month-grid" style={{ gridTemplateColumns: `repeat(${month.columns}, 12px)` }}>
               {month.cells.map((cell) => (
                 <span
-                  aria-label={`${formatDateKey(cell.date)}: ${cell.completed} completed`}
+                  aria-label={`${formatDateKey(cell.date)}：完成 ${cell.completed} 项`}
                   className={`heatmap__cell heatmap__cell--${cell.intensity}`}
                   key={cell.date}
                   style={{ gridColumn: cell.column, gridRow: cell.row }}
-                  title={`${formatDateKey(cell.date)} - ${cell.completed} completed`}
+                  title={`${formatDateKey(cell.date)} - 完成 ${cell.completed} 项`}
                 />
               ))}
             </div>
@@ -98,11 +98,11 @@ export function ProductivityHeatmap({ days, to }: ProductivityHeatmapProps) {
         ))}
       </div>
       <div className="heatmap__legend">
-        <span>Less</span>
+        <span>少</span>
         {[0, 1, 2, 3, 4].map((level) => (
           <span className={`heatmap__cell heatmap__cell--${level}`} key={level} />
         ))}
-        <span>More</span>
+        <span>多</span>
       </div>
     </div>
   )

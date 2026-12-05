@@ -28,7 +28,7 @@ export function createNotebookActionSet(
     try {
       setError(null)
       const result = await action()
-      await refresh().catch(() => setError('Saved. Refresh to load the latest records.'))
+      await refresh().catch(() => setError('已保存，但刷新失败。请重试以加载最新记录。'))
       return result
     } catch (error) {
       // A batch may have written earlier notes before one request failed. Refresh
@@ -87,8 +87,8 @@ export function createNotebookActionSet(
 
   return {
     createNote: (sectionId: number, path: string, content = '') =>
-      run('Could not create Markdown note', async () => {
-        const title = path.split('/').pop()?.replace(/\.md$/i, '') || 'Untitled'
+      run('无法创建 Markdown 笔记', async () => {
+        const title = path.split('/').pop()?.replace(/\.md$/i, '') || '未命名'
         const note = await api.createTask({
           title,
           notes: content || null,
@@ -103,7 +103,7 @@ export function createNotebookActionSet(
         return note.id
       }),
     createVault: (name: string) =>
-      run('Could not create Markdown folder', async () => {
+      run('无法创建 Markdown 文件夹', async () => {
         const section = await api.createSection({
           name: api.uniqueNotebookName(name, sections),
           color: notebookColors[sections.length % notebookColors.length],
@@ -113,7 +113,7 @@ export function createNotebookActionSet(
         return section.id
       }),
     importNotes: (input: ObsidianImport) =>
-      run('Could not import Obsidian notes', async () => {
+      run('无法导入 Obsidian 笔记', async () => {
         const progress = input.progress ?? { completed: [] }
         if (!progress.sectionId) {
           const name = api.uniqueNotebookName(input.sectionName, sections)
@@ -132,8 +132,8 @@ export function createNotebookActionSet(
         return `Imported ${input.notes.length} notes into “${progress.sectionName}”.`
       }),
     importNotesIntoSection: (sectionId: number, input: ObsidianImport) =>
-      run('Could not add notes to this folder', () => saveNotes(sectionId, input)),
+      run('无法向此文件夹添加笔记', () => saveNotes(sectionId, input)),
     renameVault: (sectionId: number, name: string) =>
-      run('Could not rename Markdown folder', () => api.updateSection(sectionId, { name }).then(() => undefined)),
+      run('无法重命名 Markdown 文件夹', () => api.updateSection(sectionId, { name }).then(() => undefined)),
   }
 }

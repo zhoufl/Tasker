@@ -11,9 +11,9 @@ type ObsidianDropzoneProps = {
 }
 
 export function ObsidianDropzone({
-  title = 'Obsidian notes',
-  description = 'Drop one ZIP or several .md files. A new section will be created automatically.',
-  buttonLabel = 'Choose files',
+  title = 'Obsidian 笔记',
+  description = '拖放 ZIP 压缩包或多个 .md 文件，系统会自动新建分类。',
+  buttonLabel = '选择文件',
   compact = false,
   destinationKey = 'new',
   onImport,
@@ -69,7 +69,7 @@ export function ObsidianDropzone({
           .filter((_, index) => !progress.completed.includes(index))
           .map((note) => note.path)
         throw new Error(
-          `${cause instanceof Error ? cause.message : 'Import interrupted'}. ${progress.completed.length} of ${parsed.notes.length} saved. Remaining: ${pending.join(', ')}`,
+          `${cause instanceof Error ? cause.message : '导入已中断'}。已保存 ${progress.completed.length}/${parsed.notes.length} 项，剩余：${pending.join(', ')}`,
           { cause },
         )
       }
@@ -82,7 +82,7 @@ export function ObsidianDropzone({
       }
       setMessage(nextMessage ?? `Imported ${parsed.notes.length} notes into "${parsed.sectionName}".`)
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Could not import these notes.')
+      setMessage(err instanceof Error ? err.message : '无法导入这些笔记。')
     } finally {
       setIsImporting(false)
       setIsDragging(false)
@@ -132,7 +132,7 @@ export function ObsidianDropzone({
       </button>
       {retryFiles.length > 0 && !isImporting && (
         <button className="button" onClick={() => void importFiles(retryFiles)}>
-          Retry remaining files
+          重试剩余文件
         </button>
       )}
       {message && (

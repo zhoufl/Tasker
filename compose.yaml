@@ -1,0 +1,12 @@
+services:
+  tasker:
+    build: .
+    container_name: tasker
+    restart: unless-stopped
+    ports:
+      - "28788:8788"
+    volumes:
+      - /vol1/docker/volumes/tasker-web_tasker-data/_data:/data
+
+volumes:
+  tasker-data:

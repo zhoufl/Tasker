@@ -21,9 +21,9 @@ export function UpcomingView({ sections, tasks, onDeleteTask, onToggleTask, onUp
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Next 7</p>
-          <h2 className="view-title">Upcoming week</h2>
-          <p className="view-description">A tighter weekly planning lane than the full calendar.</p>
+          <p className="view-eyebrow">未来 7 天</p>
+          <h2 className="view-title">近期计划</h2>
+          <p className="view-description">聚焦本周安排，比完整日历更便于规划近期任务。</p>
         </div>
       </div>
 
@@ -34,10 +34,10 @@ export function UpcomingView({ sections, tasks, onDeleteTask, onToggleTask, onUp
           <div className="card card--pad day-group" key={day}>
             <div className="day-group__title">
               <span>{formatShortDate(day)}</span>
-              <span>{dayTasks.length} open</span>
+              <span>{dayTasks.length} 项待办</span>
             </div>
             {dayTasks.length === 0 ? (
-              <EmptyState title="Open lane" detail="Nothing scheduled here yet." />
+              <EmptyState title="暂无任务" detail="这段时间还没有安排事项。" />
             ) : (
               <div className="task-list">
                 {dayTasks.map((task) => (

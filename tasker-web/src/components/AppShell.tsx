@@ -19,7 +19,7 @@ export function AppShell({ activeView, children, onNavigate }: AppShellProps) {
           document.getElementById('main-content')?.focus()
         }}
       >
-        Skip to content
+        跳转到主要内容
       </a>
       <Sidebar activeView={activeView} onNavigate={onNavigate} />
       <main className="app-main" id="main-content" tabIndex={-1}>

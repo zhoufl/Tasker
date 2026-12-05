@@ -11,7 +11,7 @@ function note(id: number, path: string): Task {
 test('normalizes Markdown paths without losing nested folders', () => {
   assert.equal(normalizePath(' Projects \\ Weekly plan '), 'Projects/Weekly plan.md')
   assert.equal(normalizePath('already.md'), 'already.md')
-  assert.equal(normalizePath('///'), 'Untitled.md')
+  assert.equal(normalizePath('///'), '未命名.md')
 })
 
 test('creates a case-insensitive unique note path', () => {

@@ -40,7 +40,7 @@ export function NoteRecord({ summary, ...actions }: Props) {
   if (!value)
     return (
       <div role={error ? 'alert' : 'status'}>
-        {error ?? 'Loading note…'}{' '}
+        {error ?? '正在加载笔记…'}{' '}
         {error && (
           <button className="button" onClick={refresh}>
             Retry
@@ -52,7 +52,7 @@ export function NoteRecord({ summary, ...actions }: Props) {
     <>
       {error && (
         <p role="alert">
-          Could not refresh this note. {error}{' '}
+          无法刷新此笔记。{error}{' '}
           <button className="button" onClick={refresh}>
             Retry
           </button>
@@ -109,7 +109,7 @@ function Editor({
       await action()
       return true
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save the change')
+      setError(cause instanceof Error ? cause.message : '无法保存更改')
       return false
     } finally {
       savingRef.current = false
@@ -186,8 +186,8 @@ function Editor({
     <div className="note-record">
       {note.kind === 'review' ? (
         <section className="card card--pad">
-          <strong>Review this imported entry</strong>
-          <p>Its original import also contained tasks. Choose where this entry belongs.</p>
+          <strong>检查此导入条目</strong>
+          <p>原始导入内容中还包含任务。请选择此条目的类型。</p>
           <button
             className="button"
             onClick={() =>
@@ -200,7 +200,7 @@ function Editor({
               )
             }
           >
-            Keep as task
+            保留为任务
           </button>
           <button
             className="button"
@@ -217,7 +217,7 @@ function Editor({
               )
             }
           >
-            Keep as note
+            保留为笔记
           </button>
         </section>
       ) : (
@@ -239,16 +239,16 @@ function Editor({
               })
             }
           >
-            Create task from note
+            从笔记创建任务
           </button>
           {created && (
             <span role="status">
-              Task created.{' '}
+              任务已创建。{' '}
               <a
                 href={viewUrl('dashboard', { task: created })}
                 onClick={(event) => followLink(event, viewUrl('dashboard', { task: created }))}
               >
-                Open task
+                打开任务
               </a>
             </span>
           )}
@@ -275,7 +275,7 @@ function Editor({
         onSave={() => void save()}
         onDelete={() =>
           beforeNavigation(() => {
-            if (window.confirm('Delete ' + fileName(notePath(note)) + '?'))
+            if (window.confirm('确定删除 ' + fileName(notePath(note)) + ' 吗？'))
               void attempt(async () => {
                 await onDelete(note.id, note.revision)
                 edit(null)
@@ -290,8 +290,8 @@ function Editor({
         </p>
       )}
       {pending && (
-        <Dialog label="Unsaved note" onClose={stay}>
-          <h2>Save your changes to {fileName(notePath(note))}?</h2>
+        <Dialog label="未保存的笔记" onClose={stay}>
+          <h2>保存对 {fileName(notePath(note))} 的更改？</h2>
           {error && <p role="alert">{error}</p>}
           <div className="inline-actions">
             <button
@@ -301,7 +301,7 @@ function Editor({
                 if (await save()) finish()
               }}
             >
-              Save and continue
+              保存并继续
             </button>
             <button
               className="button"
@@ -311,10 +311,10 @@ function Editor({
                 finish()
               }}
             >
-              Discard changes
+              放弃更改
             </button>
             <button className="button" data-initial-focus onClick={stay}>
-              Stay here
+              留在此页
             </button>
           </div>
         </Dialog>

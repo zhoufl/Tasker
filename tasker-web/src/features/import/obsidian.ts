@@ -44,7 +44,7 @@ function cleanPath(path: string) {
 
 function fileTitle(path: string) {
   const name = cleanPath(path).split('/').pop() ?? path
-  return name.replace(/\.md$/i, '').trim() || 'Untitled note'
+  return name.replace(/\.md$/i, '').trim() || '未命名笔记'
 }
 
 function commonRoot(paths: string[]) {
@@ -69,12 +69,12 @@ function sectionNameFromFiles(files: File[]) {
   if (roots.size === 1) return [...roots][0]
 
   if (files.length === 1) return fileTitle(files[0].name)
-  return `Obsidian import ${new Date().toLocaleDateString()}`
+  return `Obsidian 导入 ${new Date().toLocaleDateString('zh-CN')}`
 }
 
 async function inflateRaw(bytes: Uint8Array) {
   if (!('DecompressionStream' in window)) {
-    throw new Error('This browser cannot unzip compressed files. Drop the .md files directly instead.')
+    throw new Error('此浏览器无法解压 ZIP 文件。请直接拖放 .md 文件。')
   }
 
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
@@ -91,7 +91,7 @@ function findEndOfCentralDirectory(view: DataView) {
     }
   }
 
-  throw new Error('Could not read this ZIP file.')
+  throw new Error('无法读取此 ZIP 文件。')
 }
 
 function readZipEntries(buffer: ArrayBuffer) {
@@ -103,7 +103,7 @@ function readZipEntries(buffer: ArrayBuffer) {
 
   for (let index = 0; index < entryCount; index += 1) {
     if (readUint32(view, offset) !== 0x02014b50) {
-      throw new Error('Could not read the ZIP directory.')
+      throw new Error('无法读取 ZIP 文件目录。')
     }
 
     const compression = readUint16(view, offset + 10)
@@ -131,7 +131,7 @@ async function readZipEntry(buffer: ArrayBuffer, entry: ZipEntry) {
   const offset = entry.localHeaderOffset
 
   if (readUint32(view, offset) !== 0x04034b50) {
-    throw new Error(`Could not read "${entry.path}" inside the ZIP.`)
+    throw new Error(`无法读取 ZIP 文件中的“${entry.path}”。`)
   }
 
   const fileNameLength = readUint16(view, offset + 26)
@@ -146,12 +146,12 @@ async function readZipEntry(buffer: ArrayBuffer, entry: ZipEntry) {
   if (entry.compression === 8) {
     const inflated = await inflateRaw(compressedBytes)
     if (entry.uncompressedSize > 0 && inflated.byteLength !== entry.uncompressedSize) {
-      throw new Error(`"${entry.path}" could not be decompressed correctly.`)
+      throw new Error(`无法正确解压“${entry.path}”。`)
     }
     return textDecoder.decode(inflated)
   }
 
-  throw new Error(`"${entry.path}" uses a ZIP compression method that is not supported.`)
+  throw new Error(`“${entry.path}”使用了不支持的 ZIP 压缩方式。`)
 }
 
 export async function parseObsidianImport(files: File[]): Promise<ObsidianImport> {
@@ -160,12 +160,12 @@ export async function parseObsidianImport(files: File[]): Promise<ObsidianImport
   )
 
   if (usableFiles.length === 0) {
-    throw new Error('Drop a .zip file or one or more .md files.')
+    throw new Error('请拖放 ZIP 文件或一个/多个 .md 文件。')
   }
 
   const zipFiles = usableFiles.filter((file) => file.name.toLowerCase().endsWith('.zip'))
   if (zipFiles.length > 1 || (zipFiles.length === 1 && usableFiles.length > 1)) {
-    throw new Error('Drop one ZIP at a time, or drop Markdown files directly.')
+    throw new Error('每次只能拖放一个 ZIP 文件，也可以直接拖放 Markdown 文件。')
   }
 
   if (zipFiles.length === 1) {
@@ -174,7 +174,7 @@ export async function parseObsidianImport(files: File[]): Promise<ObsidianImport
     const entries = readZipEntries(buffer).filter((entry) => entry.path.toLowerCase().endsWith('.md'))
 
     if (entries.length === 0) {
-      throw new Error('This ZIP does not contain Markdown notes.')
+      throw new Error('此 ZIP 文件中没有 Markdown 笔记。')
     }
 
     const root = commonRoot(entries.map((entry) => entry.path))

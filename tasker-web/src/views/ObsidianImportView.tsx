@@ -25,7 +25,7 @@ type Props = {
 }
 const unfiled: Section = {
   id: 0,
-  name: 'Unfiled notes',
+  name: '未归档笔记',
   slug: '',
   color: '#9CA3AF',
   icon: null,
@@ -59,7 +59,7 @@ export function ObsidianImportView(p: Props) {
     return new Promise((resolve, reject) =>
       beforeNavigation(
         () => void action().then(resolve, reject),
-        () => reject(new Error('Navigation cancelled')),
+        () => reject(new Error('导航已取消')),
       ),
     )
   }
@@ -88,7 +88,7 @@ export function ObsidianImportView(p: Props) {
   return (
     <section className="view">
       <div className="view-header">
-        <h2 className="view-title">Markdown vault</h2>
+        <h2 className="view-title">Markdown 笔记库</h2>
       </div>
       <div className="obsidian-vault">
         <NotebookSidebar
@@ -109,7 +109,7 @@ export function ObsidianImportView(p: Props) {
             <>
               <div className="obsidian-vault__toolbar">
                 <label className="form-label">
-                  Current folder
+                  当前文件夹
                   <input
                     className="field"
                     value={names[vault.id] ?? vault.name}
@@ -126,9 +126,9 @@ export function ObsidianImportView(p: Props) {
                     key={vault.id}
                     compact
                     destinationKey={String(vault.id)}
-                    title="Add to folder"
-                    buttonLabel="Add files"
-                    description="Add Markdown files or a ZIP."
+                    title="添加到文件夹"
+                    buttonLabel="添加文件"
+                    description="添加 Markdown 文件或 ZIP 压缩包。"
                     onImport={async (input) => {
                       await p.onImportObsidianNotesIntoSection(vault.id, input)
                       return `Saved ${input.notes.length} notes in “${vault.name}”.`
@@ -143,7 +143,7 @@ export function ObsidianImportView(p: Props) {
                   notebookName={vault.name}
                   activeNoteId={selected?.id ?? null}
                   notes={notes}
-                  onCreateFolder={(name) => createNote(name + '/Untitled.md', '# ' + fileName(name) + '\n\n')}
+                  onCreateFolder={(name) => createNote(name + '/未命名.md', '# ' + fileName(name) + '\n\n')}
                   onCreateNote={(path) =>
                     createNote(path, '# ' + fileName(normalizePath(path)).replace(/\.md$/i, '') + '\n\n')
                   }
@@ -162,14 +162,14 @@ export function ObsidianImportView(p: Props) {
                   />
                 ) : (
                   <p className="obsidian-vault__empty-note">
-                    {p.noteId ? 'This note is unavailable.' : 'Select or create a Markdown file.'}
+                    {p.noteId ? '此笔记不可用。' : '选择或创建 Markdown 文件。'}
                   </p>
                 )}
               </div>
             </>
           ) : (
             <p className="obsidian-vault__empty-note">
-              Create a folder or import Markdown files to start your vault.
+              创建文件夹或导入 Markdown 文件以开始使用笔记库。
             </p>
           )}
         </div>

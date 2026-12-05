@@ -40,14 +40,14 @@ export function ShortcutsView({
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Keyboard control</p>
-          <h2 className="view-title">Shortcuts</h2>
+          <p className="view-eyebrow">键盘操作</p>
+          <h2 className="view-title">快捷键</h2>
           <p className="view-description">
-            Click a shortcut, press a new combination, and Tasker will remember it.
+            点击快捷键后按下新的组合键，Tasker 会记住你的设置。
           </p>
         </div>
         <button className="button" onClick={onReset} type="button">
-          Reset defaults
+          恢复默认设置
         </button>
       </div>
 
@@ -63,7 +63,7 @@ export function ShortcutsView({
           />
         ))}
         <section className="card card--pad shortcut-group">
-          <h3 className="card-title">Navigation</h3>
+          <h3 className="card-title">导航</h3>
           <div className="shortcut-list">
             {navigationShortcuts.map(({ item, key }) => (
               <div className="shortcut-row" key={item.id}>
@@ -95,7 +95,7 @@ function ShortcutSection({
 }) {
   return (
     <section className="card card--pad shortcut-group">
-      <h3 className="card-title">{group}</h3>
+      <h3 className="card-title">{group === 'Global' ? '全局' : '悬停任务'}</h3>
       <div className="shortcut-list">
         {shortcutDefinitions
           .filter((shortcut) => shortcut.group === group)
@@ -113,12 +113,12 @@ function ShortcutSection({
               onKeyDown={(event) => onCapture(event, shortcut.action)}
               type="button"
             >
-              <kbd>{listeningAction === shortcut.action ? 'listening...' : shortcuts[shortcut.action]}</kbd>
+              <kbd>{listeningAction === shortcut.action ? '正在监听…' : shortcuts[shortcut.action]}</kbd>
               <span>{shortcut.description}</span>
             </button>
           ))}
       </div>
-      {group === 'Global' && <p className="view-description">Default undo shortcut: {defaultShortcuts.undo}</p>}
+      {group === 'Global' && <p className="view-description">默认撤销快捷键：{defaultShortcuts.undo}</p>}
     </section>
   )
 }

@@ -43,56 +43,54 @@ export function DashboardView({
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Dashboard</p>
-          <h2 className="view-title">Personal operating system</h2>
-          <p className="view-description">Momentum, completion history and the tasks that need attention.</p>
+          <p className="view-eyebrow">总览</p>
+          <h2 className="view-title">个人效率面板</h2>
+          <p className="view-description">查看任务进展、完成记录和需要关注的事项。</p>
         </div>
       </div>
 
       <div className="stat-grid">
         <div className="card stat">
           <div className="stat__value">{stats?.totals.completed_today ?? '—'}</div>
-          <div className="stat__label">completed today</div>
+          <div className="stat__label">今日已完成</div>
         </div>
         <div className="card stat">
           <div className="stat__value">{stats?.totals.completed_week ?? '—'}</div>
-          <div className="stat__label">completed in the last 7 days</div>
+          <div className="stat__label">近 7 天已完成</div>
         </div>
         <div className="card stat">
           <div className="stat__value">{stats?.totals.current_streak ?? '—'}</div>
-          <div className="stat__label">day streak</div>
+          <div className="stat__label">连续完成天数</div>
         </div>
         <div className="card stat">
           <div className="stat__value">
             {stats?.totals.pending_total ?? tasks.filter((task) => task.status !== 'done').length}
           </div>
-          <div className="stat__label">pending total</div>
+          <div className="stat__label">待办总数</div>
         </div>
       </div>
 
       <div className="card card--pad">
         <div className="day-group__title">
-          <span>Productivity heatmap</span>
-          <span>last 3 months</span>
+          <span>效率热力图</span>
+          <span>最近 3 个月</span>
         </div>
         {stats ? (
           <ProductivityHeatmap days={stats.heatmap} from={stats.range.from} to={stats.range.to} />
         ) : (
           <EmptyState
-            title={statsError ? 'Statistics unavailable' : 'Loading statistics…'}
-            detail={
-              statsError ? 'Retry statistics to see completion history.' : 'Completion history will appear here.'
-            }
+            title={statsError ? '统计数据不可用' : '正在加载统计数据…'}
+            detail={statsError ? '重试以查看任务完成记录。' : '完成记录将在此处显示。'}
           />
         )}
       </div>
 
       <div className="dashboard-grid">
         <div className="card card--pad">
-          <h3 className="card-title">Today</h3>
+          <h3 className="card-title">今日</h3>
           <div className="task-list">
             {todayTasks.length === 0 ? (
-              <EmptyState title="No tasks today" detail="Add something for today or pull one from Unscheduled." />
+              <EmptyState title="今天还没有任务" detail="添加今日任务，或从“未排期”中安排一项。" />
             ) : (
               todayTasks.map((task) => (
                 <TaskCard
@@ -109,60 +107,60 @@ export function DashboardView({
         </div>
 
         <aside className="card card--pad">
-          <h3 className="card-title">Quick capture</h3>
-          <TaskForm compact sections={sections} submitLabel="Add to inbox" onSubmit={onCreateTask} />
+          <h3 className="card-title">快速记录</h3>
+          <TaskForm compact sections={sections} submitLabel="添加到收集箱" onSubmit={onCreateTask} />
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Focus stats
+            专注统计
           </h3>
           <div className="task-list">
             <div className="mini-task">
               <span style={{ background: stats?.totals.top_section?.section_color ?? '#9CA3AF' }} />
               <strong>
-                {stats?.totals.top_section ? (stats.totals.top_section.section_name ?? 'Inbox') : '—'}
+                {stats?.totals.top_section ? (stats.totals.top_section.section_name ?? '收集箱') : '—'}
               </strong>
-              <em>top section</em>
+              <em>任务最多的分类</em>
             </div>
             <div className="mini-task">
               <span style={{ background: '#F43F5E' }} />
               <strong>{urgentCount}</strong>
-              <em>urgent</em>
+              <em>紧急任务</em>
             </div>
             <div className="mini-task">
               <span style={{ background: '#9CA3AF' }} />
               <strong>{looseCount}</strong>
-              <em>loose tasks</em>
+              <em>未归类任务</em>
             </div>
           </div>
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Pending by section
+            各分类待办
           </h3>
           <div className="task-list">
             {!stats ? (
-              <p>{statsError ? 'Statistics unavailable.' : 'Loading statistics…'}</p>
+              <p>{statsError ? '统计数据不可用。' : '正在加载统计数据…'}</p>
             ) : pendingSections.length === 0 ? (
-              <EmptyState title="No section pressure" detail="No pending tasks grouped by section." />
+              <EmptyState title="各分类暂无待办" detail="没有按分类归组的待办任务。" />
             ) : (
               pendingSections.map((section) => (
                 <div className="mini-task" key={section.section_id ?? 'inbox'}>
                   <span style={{ background: section.section_color ?? '#9CA3AF' }} />
-                  <strong>{section.section_name ?? 'Inbox'}</strong>
-                  <em>{section.pending} pending</em>
+                  <strong>{section.section_name ?? '收集箱'}</strong>
+                  <em>{section.pending} 项待办</em>
                 </div>
               ))
             )}
           </div>
 
           <h3 className="card-title" style={{ marginTop: 20 }}>
-            Next task
+            下一个任务
           </h3>
           {nextTask ? (
             <p className="view-description">
               <span className="pill">{nextTask.start_time}</span> {nextTask.title}
             </p>
           ) : (
-            <p className="view-description">No timed task is queued for today.</p>
+            <p className="view-description">今天没有已安排时间的任务。</p>
           )}
         </aside>
       </div>

@@ -29,6 +29,11 @@ const statuses: TaskStatus[] = ['pending', 'in_progress', 'done', 'cancelled', '
 const taskTypes: TaskType[] = ['task', 'event', 'time_block']
 const durationPresets = [30, 60, 90]
 const recurrenceTypes: Array<RecurrenceType | 'none'> = ['none', 'daily', 'weekly', 'monthly']
+const labels: Record<string, string> = {
+  low: '低', normal: '普通', high: '高', urgent: '紧急', pending: '待办', in_progress: '进行中',
+  done: '已完成', cancelled: '已取消', postponed: '已延期', task: '任务', event: '事件', time_block: '时段',
+  none: '不重复', daily: '每天', weekly: '每周', monthly: '每月',
+}
 
 export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdate }: TaskCardProps) {
   const [sectionId, setSectionId] = useState<number | null>(task.section_id)
@@ -62,7 +67,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
     try {
       await action()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not update task')
+      setError(cause instanceof Error ? cause.message : '无法更新任务')
     } finally {
       setBusy(false)
     }
@@ -94,7 +99,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
       (baseline.status !== 'postponed' || date !== baseline.date) &&
       (!date || date <= todayKey())
     )
-      throw new Error('Choose a future return date.')
+      throw new Error('请选择未来的返回日期。')
     const duration = durationMinutes ? Number(durationMinutes) : null
 
     const edited: TaskInput = {
@@ -176,7 +181,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
                 href={viewUrl('obsidian', { note: task.linked_note_id })}
                 onClick={(e) => followLink(e, viewUrl('obsidian', { note: task.linked_note_id }))}
               >
-                Source note
+                来源笔记
               </a>
             )}
             {error && (
@@ -190,7 +195,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
                 href={viewUrl('dashboard', { task: task.id })}
                 onClick={(e) => followLink(e, viewUrl('dashboard', { task: task.id }))}
               >
-                Read full notes
+                阅读完整备注
               </a>
             )}
           </div>
@@ -202,7 +207,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               onClick={() => void perform(() => onToggle(task.id, task))}
               type="button"
             >
-              {isDone ? 'Reopen' : 'Done'}
+              {isDone ? '重新打开' : '完成'}
             </button>
             <button
               className="button"
@@ -210,15 +215,15 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               onClick={() => (isEditing ? setIsEditing(false) : void perform(startEditing))}
               type="button"
             >
-              {isEditing ? 'Close' : 'Edit'}
+              {isEditing ? '关闭' : '编辑'}
             </button>
             {isTimeBlock ? (
               <button className="button" disabled={busy} onClick={() => void perform(removeBlock)} type="button">
-                Remove block
+               移除时段
               </button>
             ) : (
               <button className="button" disabled={busy} onClick={() => void perform(makeBlock)} type="button">
-                Make block
+               设为时段
               </button>
             )}
             <button
@@ -227,23 +232,23 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               onClick={() => void perform(() => onDelete(task.id, task.revision))}
               type="button"
             >
-              Delete
+              删除
             </button>
           </div>
         </div>
 
         <div className="task-meta">
-          <span className="pill">{task.section_name ?? 'Inbox'}</span>
-          <span className={`pill ${task.priority === 'urgent' ? 'pill--urgent' : ''}`}>{task.priority}</span>
+          <span className="pill">{task.section_name ?? '收集箱'}</span>
+          <span className={`pill ${task.priority === 'urgent' ? 'pill--urgent' : ''}`}>{labels[task.priority]}</span>
           {recurrenceLabel && <span className="pill pill--recurring">{recurrenceLabel}</span>}
-          <span className={`pill ${isTimeBlock ? 'pill--block' : ''}`}>{isTimeBlock ? 'block' : task.type}</span>
-          <span className="pill">{task.start_time ?? 'no time'}</span>
-          {task.end_time && <span className="pill">to {task.end_time}</span>}
+          <span className={`pill ${isTimeBlock ? 'pill--block' : ''}`}>{labels[task.type]}</span>
+          <span className="pill">{task.start_time ?? '未定时间'}</span>
+          {task.end_time && <span className="pill">至 {task.end_time}</span>}
           {durationLabel && <span className="pill">{durationLabel}</span>}
           {task.date && (
             <span className="pill">
               {!isDone && task.status !== 'cancelled' && isBeforeToday(task.date)
-                ? `overdue ${formatDateKey(task.date)}`
+                ? `逾期 ${formatDateKey(task.date)}`
                 : formatDateKey(task.date)}
             </span>
           )}
@@ -260,8 +265,8 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
             />
             <label className="form-label">
               {(isEditing ? status : effectiveStatus(task, todayKey())) === 'postponed'
-                ? 'Return on'
-                : 'Task date'}
+                ? '返回日期'
+                : '任务日期'}
               <input
                 className="field"
                 onChange={(event) => {
@@ -275,7 +280,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
             </label>
             <select
               className="select"
-              aria-label="Task priority"
+              aria-label="任务优先级"
               onChange={(event) => {
                 const v = event.target.value as TaskPriority
                 if (isEditing) setPriority(v)
@@ -285,7 +290,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
             >
               {priorities.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {labels[item]}
                 </option>
               ))}
             </select>
@@ -295,15 +300,15 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
         {isEditing && (
           <div className="task-editor task-editor--expanded">
             <label className="form-label">
-              Title
+              标题
               <input className="field" onChange={(event) => setTitle(event.target.value)} value={title} />
             </label>
             <label className="form-label">
-              Notes
+              备注
               <textarea className="textarea" onChange={(event) => setNotes(event.target.value)} value={notes} />
             </label>
             <label className="form-label">
-              Start {type === 'time_block' ? '*' : ''}
+              开始时间 {type === 'time_block' ? '*' : ''}
               <input
                 className="field"
                 onChange={(event) => setStartTime(event.target.value)}
@@ -312,7 +317,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               />
             </label>
             <label className="form-label">
-              End {type === 'time_block' ? '*' : ''}
+              结束时间 {type === 'time_block' ? '*' : ''}
               <input
                 className="field"
                 onChange={(event) => setEndTime(event.target.value)}
@@ -321,18 +326,18 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               />
             </label>
             <label className="form-label">
-              Duration
+              时长
               <input
                 className="field"
                 min="0"
                 onChange={(event) => setDurationMinutes(event.target.value)}
-                placeholder="minutes"
+                placeholder="分钟"
                 type="number"
                 value={durationMinutes}
               />
             </label>
             <label className="form-label">
-              Status
+              状态
               <select
                 className="select"
                 onChange={(event) => setStatus(event.target.value as TaskStatus)}
@@ -340,14 +345,14 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               >
                 {statuses.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {labels[item]}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className="form-label">
-              Type
+              类型
               <select
                 className="select"
                 onChange={(event) => setType(event.target.value as TaskType)}
@@ -355,13 +360,13 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               >
                 {taskTypes.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {labels[item]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="form-label">
-              Repeats
+              重复
               <select
                 className="select"
                 onChange={(event) => setRecurrenceType(event.target.value as RecurrenceType | 'none')}
@@ -369,13 +374,13 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               >
                 {recurrenceTypes.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {labels[item]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="form-label">
-              Every
+              间隔
               <input
                 className="field"
                 disabled={recurrenceType === 'none'}
@@ -387,17 +392,17 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
             </label>
             {recurrenceType === 'weekly' && (
               <label className="form-label">
-                Weekdays
+                重复日期
                 <input
                   className="field"
                   onChange={(event) => setRecurrenceDays(event.target.value)}
-                  placeholder="1,3,5 for Mon, Wed, Fri"
+                  placeholder="输入 1,3,5 表示周一、周三、周五"
                   value={recurrenceDays}
                 />
               </label>
             )}
             <label className="form-label">
-              Until
+              截止日期
               <input
                 className="field"
                 disabled={recurrenceType === 'none'}
@@ -408,7 +413,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
             </label>
             {type === 'time_block' && (
               <div className="form-label">
-                Presets
+                时长预设
                 <div className="inline-actions">
                   {durationPresets.map((minutes) => (
                     <button
@@ -417,7 +422,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
                       onClick={() => applyDurationPreset(minutes)}
                       type="button"
                     >
-                      {minutes}m
+                      {minutes} 分钟
                     </button>
                   ))}
                 </div>
@@ -429,7 +434,7 @@ export function TaskCard({ task, sections, readonly, onDelete, onToggle, onUpdat
               onClick={() => void perform(saveDetails)}
               type="button"
             >
-              Save details
+              保存详情
             </button>
           </div>
         )}

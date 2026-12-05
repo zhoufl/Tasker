@@ -101,7 +101,7 @@ export default function App() {
     try {
       result = await action()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save the change')
+      setError(cause instanceof Error ? cause.message : '无法保存更改')
       throw cause
     }
     await refresh()
@@ -140,7 +140,7 @@ export default function App() {
   function createPlannerTask(input: TaskInput) {
     return run(async () => {
       const result = await createTask(input)
-      remember(result, 'create ' + input.title)
+      remember(result, '创建：' + input.title)
       return result.id
     }, refreshPlanner)
   }
@@ -152,13 +152,13 @@ export default function App() {
       const record = find(id)
       return run(
         async () =>
-          remember(await deleteTask(id, revision ?? record?.revision), 'delete ' + (record?.title ?? 'task')),
+          remember(await deleteTask(id, revision ?? record?.revision), '删除：' + (record?.title ?? '任务')),
         () => refreshMutation(record),
       )
     },
     onToggleTask: (id: number, seen?: Task) => {
       const record = seen ?? find(id)
-      if (!record) return Promise.reject(new Error('Task is unavailable'))
+      if (!record) return Promise.reject(new Error('任务不可用'))
       return run(
         async () =>
           remember(
@@ -166,7 +166,7 @@ export default function App() {
               status: record.status === 'done' ? 'pending' : 'done',
               expectedRevision: record.revision,
             }),
-            'change status of ' + record.title,
+            '更改状态：' + record.title,
           ),
         refreshPlanner,
       )
@@ -177,7 +177,7 @@ export default function App() {
         async () =>
           remember(
             await updateTask(id, { expectedRevision: record?.revision, ...input }),
-            'edit ' + (record?.title ?? 'task'),
+            '编辑：' + (record?.title ?? '任务'),
           ),
         () => refreshMutation(record, input),
       )
@@ -293,7 +293,7 @@ export default function App() {
       navigationShortcuts.some((entry) => entry.key === keys) ||
       Object.entries(shortcuts).some(([name, key]) => name !== action && key === keys)
     ) {
-      setError('That shortcut is already assigned. Choose another combination.')
+      setError('此快捷键已被使用，请选择其他组合。')
       return
     }
     const next = { ...shortcuts, [action]: keys }
@@ -341,7 +341,7 @@ export default function App() {
           onRenameObsidianVault={notebook.renameVault}
         />
       ) : (
-        !noteData.error && !sectionData.error && <p role="status">Loading vault…</p>
+        !noteData.error && !sectionData.error && <p role="status">正在加载笔记库…</p>
       )
     if (view === 'sections')
       return (
@@ -365,7 +365,7 @@ export default function App() {
           />
         )
       )
-    if (!taskData.value) return taskData.error ? null : <p role="status">Loading tasks…</p>
+    if (!taskData.value) return taskData.error ? null : <p role="status">正在加载任务…</p>
     switch (view) {
       case 'today':
         return (
@@ -409,22 +409,22 @@ export default function App() {
   }
   const recurrence = typeof overlay === 'number' ? find(overlay) : null
   const sources = [
-    { name: 'Tasks', ...taskData },
-    { name: 'Sections', ...sectionData },
-    ...(view === 'dashboard' ? [{ name: 'Statistics', ...statsData }] : []),
-    ...(view === 'obsidian' ? [{ name: 'Notes', ...noteData }] : []),
+    { name: '任务', ...taskData },
+    { name: '分类', ...sectionData },
+    ...(view === 'dashboard' ? [{ name: '统计', ...statsData }] : []),
+    ...(view === 'obsidian' ? [{ name: '笔记', ...noteData }] : []),
   ]
   return (
     <AppShell activeView={view} onNavigate={openView}>
       <div className="hotkey-status">
         <button className="button" onClick={() => setOverlay('search')}>
-          Search
+          搜索
         </button>
         <button className="button button--primary" onClick={() => setOverlay('add')}>
-          Quick add
+          快速添加
         </button>
         <button className="button button--ghost" onClick={undoLast} disabled={!undo.length || undoing}>
-          {undoing ? 'Undoing…' : undo.length ? 'Undo ' + undo.at(-1)!.label : 'Undo'}
+          {undoing ? '正在撤销…' : undo.length ? '撤销 ' + undo.at(-1)!.label : '撤销'}
         </button>
       </div>
       {error && (
@@ -436,9 +436,9 @@ export default function App() {
         (source) =>
           source.error && (
             <p role="alert" className="card card--pad" key={source.name}>
-              {source.name} could not refresh. {source.error}{' '}
+              {source.name}加载失败。{source.error}{' '}
               <button className="button" onClick={source.refresh}>
-                Retry {source.name.toLowerCase()}
+                重试加载{source.name}
               </button>
             </p>
           ),

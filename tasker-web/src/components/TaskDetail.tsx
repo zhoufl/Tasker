@@ -14,11 +14,11 @@ export function TaskDetail({ id, revision, onClose, ...actions }: Props) {
   const data = useResource(load)
   const record = data.value
   return (
-    <Dialog wide label="Task details" onClose={onClose}>
+    <Dialog wide label="任务详情" onClose={onClose}>
       <div className="modal-header">
-        <h2>Task details</h2>
+        <h2>任务详情</h2>
         <button className="button" onClick={onClose}>
-          Close
+          关闭
         </button>
       </div>
       {data.error && (
@@ -47,11 +47,11 @@ export function TaskDetail({ id, revision, onClose, ...actions }: Props) {
           }}
         />
       ) : (
-        !data.error && <p role="status">Loading task…</p>
+        !data.error && <p role="status">正在加载任务…</p>
       )}
       {record && revision !== undefined && record.revision !== revision && (
         <button className="button" onClick={data.refresh}>
-          Load latest version
+          加载最新版本
         </button>
       )}
     </Dialog>

@@ -24,7 +24,7 @@ export function normalizePath(path: string) {
     .filter(Boolean)
     .join('/')
 
-  if (!cleanPath) return 'Untitled.md'
+  if (!cleanPath) return '未命名.md'
   return cleanPath.toLowerCase().endsWith('.md') ? cleanPath : `${cleanPath}.md`
 }
 
@@ -34,7 +34,7 @@ export function uniquePath(path: string, notes: Task[]) {
   if (!existingPaths.has(notePathKey(normalizedPath))) return normalizedPath
 
   const parts = normalizedPath.split('/')
-  const name = parts.pop() ?? 'Untitled.md'
+  const name = parts.pop() ?? '未命名.md'
   const folder = parts.length > 0 ? `${parts.join('/')}/` : ''
   const baseName = name.replace(/\.md$/i, '')
   let index = 2

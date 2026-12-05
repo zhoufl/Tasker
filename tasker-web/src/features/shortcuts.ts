@@ -21,17 +21,17 @@ export type ShortcutDefinition = {
 export type ShortcutMap = Record<ShortcutAction, string>
 
 export const shortcutDefinitions: ShortcutDefinition[] = [
-  { action: 'showShortcuts', description: 'Show all shortcuts', group: 'Global' },
-  { action: 'quickAdd', description: 'Quick add new task', group: 'Global' },
-  { action: 'planMyDay', description: 'Open Plan My Day', group: 'Global' },
-  { action: 'search', description: 'Search', group: 'Global' },
-  { action: 'configureRecurrence', description: 'Configure recurrence for focused or hovered task', group: 'Global' },
-  { action: 'undo', description: 'Undo last task action', group: 'Global' },
-  { action: 'toggleCompleted', description: 'Show/hide completed tasks', group: 'Global' },
-  { action: 'completeHovered', description: 'Complete/reopen focused or hovered task', group: 'Hovered task' },
-  { action: 'moveHoveredToday', description: 'Move focused or hovered task to today', group: 'Hovered task' },
-  { action: 'moveHoveredTomorrow', description: 'Move focused or hovered task to tomorrow', group: 'Hovered task' },
-  { action: 'deleteHovered', description: 'Delete focused or hovered task', group: 'Hovered task' },
+  { action: 'showShortcuts', description: '显示全部快捷键', group: 'Global' },
+  { action: 'quickAdd', description: '快速添加任务', group: 'Global' },
+  { action: 'planMyDay', description: '打开今日计划', group: 'Global' },
+  { action: 'search', description: '搜索', group: 'Global' },
+  { action: 'configureRecurrence', description: '设置当前或悬停任务的重复规则', group: 'Global' },
+  { action: 'undo', description: '撤销上一个任务操作', group: 'Global' },
+  { action: 'toggleCompleted', description: '显示或隐藏已完成任务', group: 'Global' },
+  { action: 'completeHovered', description: '完成或重新打开当前/悬停任务', group: 'Hovered task' },
+  { action: 'moveHoveredToday', description: '将当前/悬停任务移至今天', group: 'Hovered task' },
+  { action: 'moveHoveredTomorrow', description: '将当前/悬停任务移至明天', group: 'Hovered task' },
+  { action: 'deleteHovered', description: '删除当前/悬停任务', group: 'Hovered task' },
 ]
 
 export const defaultShortcuts: ShortcutMap = {

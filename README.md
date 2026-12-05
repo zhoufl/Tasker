@@ -6,246 +6,245 @@
 
 # Tasker
 
-Tasker is an open-source personal productivity and scheduling web application built to organize tasks, sections, daily planning, calendar views and productivity statistics from a single private dashboard.
+Tasker 是一款开源的个人效率与日程管理 Web 应用，可在一个私密面板中整理任务、分类、每日计划、日历和效率统计。
 
-The project is designed as a lightweight alternative to a traditional to-do app: it combines a task manager, a daily planner, a calendar summary, a quick inbox, an unscheduled task queue, recurring task support and a GitHub-style productivity heatmap.
+它是一款轻量级待办应用，集任务管理、每日计划、日历摘要、快速收集箱、未排期任务、重复任务和 GitHub 风格的效率热力图于一体。
 
-> The application source code lives inside [`tasker-web/`](./tasker-web).
+> 应用源码位于 [`tasker-web/`](./tasker-web) 目录。
 
-## Application preview
+## 应用预览
 
-### Main dashboard
+### 主面板
 <img width="2534" height="1281" alt="image" src="https://github.com/user-attachments/assets/02e39e47-1376-4fd1-a976-e082fe7c8b85" />
 
-### Quick add task
+### 快速添加任务
 <img width="549" height="360" alt="image" src="https://github.com/user-attachments/assets/4c942c5e-98ae-4fca-8231-2a31d38c6b02" />
 
-### Editable shortcuts
+### 可自定义快捷键
 <img width="1330" height="767" alt="image" src="https://github.com/user-attachments/assets/d25f39c9-f21b-4bdb-afec-2cd5452a5d0b" />
 
-## .MD Notes Imports [NEW!]
+## Markdown 笔记导入
 <img width="1279" height="783" alt="image" src="https://github.com/user-attachments/assets/2c909a99-656d-4cff-859d-a40262d1ea5f" />
 
 ---
-## Live preview
+## 在线预览
 
-A live preview of Tasker is available at:
+Tasker 在线预览：
 
-**[Explore Tasker](https://danielalves.xyz/tasker)**
+**[打开 Tasker](https://danielalves.xyz/tasker)**
 
-Explore the application's interface, productivity dashboard, task management capabilities, and planning workflows directly from your browser without setting up a local deployment.
+无需本地部署，即可在浏览器中体验应用界面、效率面板、任务管理和计划流程。
 
-The live preview provides an overview of the application's functionality and user experience. For private, persistent use, follow the self-hosting and deployment instructions below.
-
----
-
-## Table of contents
-
-- [Overview](#overview)
-- [Current features](#current-features)
-- [Application views](#application-views)
-- [Tech stack](#tech-stack)
-- [Project structure](#project-structure)
-- [Data model](#data-model)
-- [API overview](#api-overview)
-- [Keyboard shortcuts](#keyboard-shortcuts)
-- [Local setup](#local-setup)
-- [Database setup](#database-setup)
-- [Running locally](#running-locally)
-- [Deployment](#deployment)
-- [Privacy and security](#privacy-and-security)
-- [Development workflow](#development-workflow)
-- [Troubleshooting](#troubleshooting)
-- [Roadmap](#roadmap)
+在线预览用于了解应用功能和使用体验。若要私密且长期使用，请参照下文进行自托管和部署。
 
 ---
 
-## Overview
+## 目录
 
-Tasker is built around a simple idea: tasks should be easy to capture quickly, but also easy to organize later by day, section, priority and workflow context.
-
-The application currently supports:
-
-- sections for organizing areas of life or projects;
-- tasks with optional dates, times, priorities and statuses;
-- time blocks for scheduled work sessions;
-- an inbox for quick capture;
-- unscheduled tasks for items without a date;
-- daily planning through a Today view and Plan My Day view;
-- upcoming and overdue views;
-- recurring tasks with automatic next-instance generation;
-- productivity statistics and a GitHub-style heatmap;
-- keyboard shortcuts for fast navigation and actions.
-
-Tasker is intended to be deployed privately. The source code can remain public, while the deployed app can be protected behind Cloudflare Access or another authentication layer.
-
----
-
-## Current features
-
-### Task management
-
-- Create, update, delete and complete tasks.
-- Reopen completed tasks.
-- Assign tasks to sections.
-- Add notes to tasks.
-- Set optional dates.
-- Set optional start and end times.
-- Use optional duration values.
-- Use all-day tasks.
-- Classify tasks by period of the day: morning, afternoon or night.
-- Use task types: `task`, `event` and `time_block`.
-- Use priorities: `low`, `normal`, `high` and `urgent`.
-- Use statuses: `pending`, `in_progress`, `done`, `cancelled` and `postponed`.
-
-### Sections
-
-- Create sections with name, slug, color, icon and description.
-- Update section metadata.
-- Delete sections safely.
-- When a section is deleted, its tasks are not deleted; they are moved back to an unassigned state.
-- Sections show actionable task counts and a separate vault entry count.
-
-### Planning views
-
-- Dashboard.
-- Today Command Center.
-- Plan My Day.
-- Stacked Planner.
-- Calendar.
-- Next 7 Days.
-- Overdue.
-- Inbox.
-- Unscheduled.
-- Sections.
-- Focus Timer.
-- Markdown vault and Obsidian import.
-- Shortcuts.
-
-### Statistics
-
-- Productivity heatmap based on completed tasks.
-- Completed tasks today.
-- Completed tasks in the last 7 days.
-- Total pending tasks.
-- Current completion streak.
-- Section-level completed and pending counts.
-
-### Recurring tasks
-
-Tasker supports basic recurring tasks:
-
-- daily;
-- weekly;
-- monthly.
-
-When a recurring task is completed, the backend creates the next pending instance automatically, as long as the recurrence has not reached its optional end date.
+- [项目概览](#overview)
+- [当前功能](#current-features)
+- [应用视图](#application-views)
+- [技术栈](#tech-stack)
+- [项目结构](#project-structure)
+- [数据模型](#data-model)
+- [API 概览](#api-overview)
+- [键盘快捷键](#keyboard-shortcuts)
+- [本地配置](#local-setup)
+- [数据库配置](#database-setup)
+- [本地运行](#running-locally)
+- [部署](#deployment)
+- [隐私与安全](#privacy-and-security)
+- [开发流程](#development-workflow)
+- [故障排查](#troubleshooting)
+- [路线图](#roadmap)
 
 ---
 
-## Application views
+<a id="overview"></a>
+## 项目概览
 
-The frontend navigation is grouped into four areas: Daily, Planning, Organize and System.
+Tasker 的设计目标很简单：任务应当便于快速记录，也应当方便之后按日期、分类、优先级和工作流程整理。
 
-### Dashboard
+目前支持：
 
-The main landing view. It is intended to provide a high-level overview of productivity and task activity.
+- 使用分类整理生活领域或项目；
+- 为任务设置日期、时间、优先级和状态；
+- 通过时间段安排工作时段；
+- 使用收集箱快速记录事项；
+- 将暂时没有日期的任务放入未排期列表；
+- 通过“今日”和“规划今日”视图安排每日计划；
+- 查看近期和逾期任务；
+- 设置重复任务并自动生成下一项；
+- 查看效率统计和 GitHub 风格热力图；
+- 使用快捷键快速导航和操作。
 
-Typical dashboard content includes:
-
-- task summary;
-- productivity heatmap;
-- section activity;
-- pending task overview;
-- quick access to the most important workflows.
-
-### Today
-
-The Today view is focused on the current day.
-
-It is used to see what should be done today, mark tasks as complete, and quickly jump into daily planning.
-
-### Plan My Day
-
-Plan My Day is a dedicated planning workflow for deciding what should be worked on today.
-
-Assign an untimed task to Morning, Afternoon or Night without giving it a clock time. Moving a timed block to another period lets you choose new times or keep its estimated duration as untimed work. Postponed tasks return to the planner on their chosen local date.
-
-### Stacked Planner
-
-The Stacked Planner groups tasks chronologically by day.
-
-Instead of showing a full calendar grid, it presents the schedule as a readable list, making it easier to see what is coming next.
-
-### Calendar
-
-The Calendar view provides a more visual summary of scheduled tasks and events.
-
-Tasks can be represented by date and section color.
-
-### Next 7 Days
-
-The upcoming view focuses on near-term planning by showing tasks scheduled for the next week.
-
-### Overdue
-
-The overdue view isolates tasks that should already have been completed.
-
-### Inbox
-
-Inbox is for fast capture.
-
-Use it when a task is not organized yet. Inbox tasks usually have no section or final date when they are first created.
-
-### Unscheduled
-
-Unscheduled contains tasks without a date.
-
-This is useful for storing things that matter, but do not belong to a specific day yet.
-
-### Sections
-
-The Sections view manages the organizational areas used across the app.
-
-Examples of default sections include:
-
-- Universidad;
-- Cybersecurity;
-- Gym;
-- Personal;
-- Trabajo;
-- Proyectos;
-- Erasmus;
-- Salud;
-- Finanzas.
-
-### Shortcuts
-
-The Shortcuts view displays and manages keyboard shortcuts. Shortcuts are stored locally in the browser using `localStorage`.
-
-## .md Notes Importing
-
-Import Markdown files or a ZIP containing a vault. Interrupted imports can resume in the same folder. The editor keeps drafts for the current tab and offers to save before navigating away. **Create task from note** adds a planner item linked to the source file.
+Tasker 面向私有部署。源码可以公开，而部署后的应用可通过 Cloudflare Access 或其他身份验证方式进行保护。
 
 ---
 
-## Tech stack
+<a id="current-features"></a>
+## 当前功能
 
-Tasker is built with:
+### 任务管理
 
-- **React** for the UI;
-- **TypeScript** for type safety;
-- **Vite** for development and builds;
-- **Cloudflare Pages Functions** for backend API routes;
-- **Cloudflare D1** as the database;
-- **Wrangler** for local Cloudflare tooling and deployment;
-- **CSS modules/files** using a custom dark design system.
+- 创建、更新、删除并完成任务。
+- 重新打开已完成的任务。
+- 将任务分配到分类。
+- 为任务添加备注。
+- 设置可选日期。
+- 设置可选的开始和结束时间。
+- 设置可选时长。
+- 创建全天任务。
+- 按一天中的时段分类：上午、下午或晚上。
+- 使用任务类型：`task`、`event` 和 `time_block`。
+- 使用优先级：`low`、`normal`、`high` 和 `urgent`。
+- 使用状态：`pending`、`in_progress`、`done`、`cancelled` 和 `postponed`。
 
-The app is intentionally lightweight and does not require a traditional always-on Node.js server when deployed to Cloudflare Pages.
+### 分类
+
+- 创建分类并设置名称、slug、颜色、图标和描述。
+- 更新分类信息。
+- 安全删除分类。
+- 删除分类时不会删除其中的任务；这些任务会移回未分配状态。
+- 分类会显示待处理任务数量和笔记库条目数量。
+
+### 计划视图
+
+- 总览。
+- 今日指挥台。
+- 规划今日。
+- 日程列表。
+- 日历。
+- 未来 7 天。
+- 已逾期。
+- 收集箱。
+- 未排期。
+- 分类。
+- 专注计时。
+- Markdown 笔记库和 Obsidian 导入。
+- 快捷键。
+
+### 统计
+
+- 根据已完成任务生成效率热力图。
+- 今日已完成任务数。
+- 近 7 天已完成任务数。
+- 待办任务总数。
+- 当前连续完成天数。
+- 各分类已完成和待办数量。
+
+### 重复任务
+
+Tasker 支持以下基础重复周期：
+
+- 每日；
+- 每周；
+- 每月。
+
+完成重复任务后，后端会自动创建下一项待办；若设置了截止日期，则只会在截止日期前生成。
 
 ---
 
-## Project structure
+<a id="application-views"></a>
+## 应用视图
+
+前端导航分为四组：每日、计划、整理和系统。
+
+### 总览
+
+主入口页面，用于概览效率和任务进度。
+
+面板通常包含任务摘要、效率热力图、分类动态、待办概览和重要流程快捷入口。
+
+### 今日
+
+“今日”视图聚焦当天安排。
+
+可查看今日待办、标记任务完成，并快速进入每日计划。
+
+### 规划今日
+
+“规划今日”用于安排当天要处理的任务。
+
+可将未定时任务分配到上午、下午或晚上，而无需设置具体时间。将定时任务移至其他时段时，可重新选择时间，也可保留预计时长并改为非定时任务。延期任务会在所选本地日期重新出现在计划中。
+
+### 日程列表
+
+日程列表按日期顺序分组显示任务。
+
+它以易读的列表代替完整日历网格，方便查看接下来的安排。
+
+### 日历
+
+日历视图以更直观的方式汇总已安排的任务和事件。
+
+任务会按日期和分类颜色显示。
+
+### 未来 7 天
+
+近期视图显示未来一周的任务，便于安排近期计划。
+
+### 已逾期
+
+逾期视图集中显示原定日期已过的任务。
+
+### 收集箱
+
+收集箱用于快速记录。
+
+尚未整理的任务可先放入收集箱。新建时通常无需指定分类或最终日期。
+
+### 未排期
+
+未排期视图包含尚未设置日期的任务。
+
+适合暂存重要但还不属于某个具体日期的事项。
+
+### 分类
+
+“分类”视图用于管理应用中的任务分类。
+
+默认分类示例：
+
+- 大学；
+- 网络安全；
+- 健身；
+- 个人；
+- 工作；
+- 项目；
+- 交换留学；
+- 健康；
+- 财务。
+
+### 快捷键
+
+快捷键视图用于查看和管理键盘快捷键。设置保存在浏览器本地的 `localStorage` 中。
+
+## Markdown 笔记导入
+
+可导入 Markdown 文件或包含笔记库的 ZIP 压缩包。中断的导入可在同一文件夹中继续。编辑器会为当前标签页保留草稿，并在离开前询问是否保存。使用“从笔记创建任务”可创建关联源文件的计划任务。
+
+---
+
+<a id="tech-stack"></a>
+## 技术栈
+
+Tasker 使用以下技术构建：
+
+- **React**：构建用户界面；
+- **TypeScript**：提供类型安全；
+- **Vite**：用于开发和构建；
+- **Cloudflare Pages Functions**：提供后端 API 路由；
+- **Cloudflare D1**：作为数据库；
+- **Wrangler**：用于本地 Cloudflare 工具和部署；
+- **CSS 模块/样式文件**：实现自定义深色设计系统。
+
+应用刻意保持轻量，部署到 Cloudflare Pages 后无需传统的常驻 Node.js 服务器。
+
+---
+
+<a id="project-structure"></a>
+## 项目结构
 
 ```txt
 .
@@ -276,140 +275,141 @@ The app is intentionally lightweight and does not require a traditional always-o
     └── wrangler.toml
 ```
 
-### Important folders
+### 重要目录
 
 #### `tasker-web/functions/`
 
-Contains Cloudflare Pages Functions.
+包含 Cloudflare Pages Functions。
 
-These files are the backend API layer. They receive HTTP requests from the frontend, validate input, query D1 and return JSON responses.
+这些文件构成后端 API 层，负责接收前端 HTTP 请求、验证输入、查询 D1 并返回 JSON 响应。
 
 #### `tasker-web/functions/_shared/`
 
-Shared backend utilities:
+后端共享工具：
 
-- `db.ts`: D1 and request context types.
-- `http.ts`: response helpers and request parsing helpers.
-- `validation.ts`: input validation and normalization helpers.
+- `db.ts`：D1 和请求上下文类型。
+- `http.ts`：响应和请求解析辅助函数。
+- `validation.ts`：输入验证和标准化辅助函数。
 
 #### `tasker-web/functions/api/`
 
-API route handlers.
+API 路由处理程序。
 
-Current API areas include:
+当前 API 包含以下模块：
 
-- `sections`: section CRUD operations;
-- `tasks`: task listing, creation, update, deletion and toggling;
-- `stats`: productivity statistics and heatmap data.
+- `sections`：分类的增删改查；
+- `tasks`：任务列表、创建、更新、删除和状态切换；
+- `stats`：效率统计和热力图数据。
 
 #### `tasker-web/src/app/`
 
-Application root and navigation definition.
+应用入口和导航定义。
 
-`App.tsx` handles:
+`App.tsx` 负责：
 
-- active view state;
-- loading data from the API;
-- task and section mutations;
-- global keyboard shortcuts;
-- undo stack;
-- quick add modal;
-- recurrence modal;
-- search modal;
-- shortcut overlay.
+- 当前视图状态；
+- 从 API 加载数据；
+- 更新任务和分类；
+- 全局键盘快捷键；
+- 撤销记录；
+- 快速添加对话框；
+- 重复规则对话框；
+- 搜索对话框；
+- 快捷键浮层。
 
 #### `tasker-web/src/features/`
 
-Domain-specific frontend logic.
+各领域的前端逻辑。
 
 Examples:
 
-- `tasks`: task API client and types;
-- `sections`: section API client and types;
-- `stats`: statistics API client and types;
-- `shortcuts.ts`: shortcut definitions, defaults and local storage helpers.
+- `tasks`：任务 API 客户端和类型；
+- `sections`：分类 API 客户端和类型；
+- `stats`：统计 API 客户端和类型；
+- `shortcuts.ts`：快捷键定义、默认值和本地存储辅助函数。
 
 #### `tasker-web/src/views/`
 
-Top-level views rendered by the app shell.
+由应用框架渲染的顶层视图。
 
 Examples:
 
-- `DashboardView.tsx`;
-- `TodayView.tsx`;
-- `PlanMyDayView.tsx`;
-- `StackedPlannerView.tsx`;
-- `CalendarView.tsx`;
-- `InboxView.tsx`;
-- `UnscheduledView.tsx`;
-- `SectionsView.tsx`;
-- `ShortcutsView.tsx`.
+- `DashboardView.tsx`；
+- `TodayView.tsx`；
+- `PlanMyDayView.tsx`；
+- `StackedPlannerView.tsx`；
+- `CalendarView.tsx`；
+- `InboxView.tsx`；
+- `UnscheduledView.tsx`；
+- `SectionsView.tsx`；
+- `ShortcutsView.tsx`。
 
 #### `tasker-web/src/styles/`
 
-Global CSS files.
+全局 CSS 文件。
 
-The design system is based on a dark productivity-dashboard style with CSS variables for backgrounds, cards, borders, typography, status colors and heatmap colors.
+设计系统采用深色效率面板风格，并通过 CSS 变量定义背景、卡片、边框、字体、状态色和热力图颜色。
 
 ---
 
-## Data model
+<a id="data-model"></a>
+## 数据模型
 
-The current database schema is defined in [`tasker-web/schema.sql`](./tasker-web/schema.sql).
+当前数据库结构定义于 [`tasker-web/schema.sql`](./tasker-web/schema.sql)。
 
 ### `sections`
 
-Stores organizational areas.
+存储用于组织任务的分类。
 
-| Column | Description |
+| 列 | 说明 |
 | --- | --- |
-| `id` | Primary key. |
-| `name` | Human-readable section name. |
-| `slug` | Unique URL-safe identifier generated from the name. |
-| `color` | Section color used by the UI. |
-| `icon` | Optional icon identifier. |
-| `description` | Optional description. |
-| `created_at` | Creation timestamp. |
-| `updated_at` | Last update timestamp. |
+| `id` | 主键。 |
+| `name` | 易读的分类名称。 |
+| `slug` | 根据名称生成的唯一 URL 安全标识。 |
+| `color` | 界面使用的分类颜色。 |
+| `icon` | 可选图标标识。 |
+| `description` | 可选描述。 |
+| `created_at` | 创建时间。 |
+| `updated_at` | 最后更新时间。 |
 
 ### `tasks`
 
-Stores planner tasks, events, time blocks and vault entries.
+存储计划任务、事件、时间段和笔记库条目。
 
-| Column | Description |
+| 列 | 说明 |
 | --- | --- |
-| `id` | Primary key. |
-| `title` | Required task title. |
-| `notes` | Optional Markdown body. |
-| `kind` | A planner task, a vault note, or a historical entry awaiting review. |
-| `revision` | Version used to detect conflicting updates. |
-| `linked_note_id` | Source note of a task created in the vault. |
-| `section_id` | Optional section reference. |
-| `date` | Optional scheduled date. |
-| `due_date` | Mirrors the scheduled date for compatibility/querying. |
-| `start_time` | Optional start time. |
-| `end_time` | Optional end time. |
-| `duration_minutes` | Optional or calculated duration. |
+| `id` | 主键。 |
+| `title` | 必填任务标题。 |
+| `notes` | 可选 Markdown 正文。 |
+| `kind` | 计划任务、笔记库笔记或待审核的历史条目。 |
+| `revision` | 用于检测更新冲突的版本号。 |
+| `linked_note_id` | 笔记库中创建的任务所关联的源笔记。 |
+| `section_id` | 可选分类引用。 |
+| `date` | 可选计划日期。 |
+| `due_date` | 镜像计划日期，以保持兼容并支持查询。 |
+| `start_time` | 可选开始时间。 |
+| `end_time` | 可选结束时间。 |
+| `duration_minutes` | 可选或计算得出的时长。 |
 | `priority` | `low`, `normal`, `high` or `urgent`. |
 | `status` | `pending`, `in_progress`, `done`, `cancelled` or `postponed`. |
 | `type` | `task`, `event` or `time_block`. |
-| `is_all_day` | Whether the task should be treated as all-day. |
-| `day_period` | `morning`, `afternoon` or `night`. |
-| `recurrence_rule` | Reserved recurrence rule field. |
-| `recurrence_type` | `daily`, `weekly` or `monthly`. |
-| `recurrence_interval` | Recurrence interval. |
-| `recurrence_days` | Weekly recurrence weekdays, with Sunday represented by 0. |
-| `recurrence_until` | Optional recurrence end date. |
-| `parent_task_id` | Parent task for generated recurring instances. |
-| `created_at` | Creation timestamp. |
-| `updated_at` | Last update timestamp. |
-| `completed_at` | Completion timestamp. |
+| `is_all_day` | 是否按全天任务处理。 |
+| `day_period` | `morning`、`afternoon` 或 `night`。 |
+| `recurrence_rule` | 预留的重复规则字段。 |
+| `recurrence_type` | `daily`、`weekly` 或 `monthly`。 |
+| `recurrence_interval` | 重复间隔。 |
+| `recurrence_days` | 每周重复的星期几，其中周日用 0 表示。 |
+| `recurrence_until` | 可选重复截止日期。 |
+| `parent_task_id` | 自动生成的重复任务实例所对应的父任务。 |
+| `created_at` | 创建时间。 |
+| `updated_at` | 最后更新时间。 |
+| `completed_at` | 完成时间。 |
 
 ### `tags` and `task_tags`
 
-The schema includes tag tables for future expansion.
+数据结构中包含标签表，供未来扩展使用。
 
-Tags are useful for cross-section filtering, for example:
+标签可用于跨分类筛选，例如：
 
 - `study`;
 - `urgent-admin`;
@@ -418,11 +418,12 @@ Tags are useful for cross-section filtering, for example:
 
 ---
 
-## API overview
+<a id="api-overview"></a>
+## API 概览
 
-The frontend talks to the backend through relative `/api/...` routes.
+前端通过相对路径 `/api/...` 与后端通信。
 
-All successful API responses use a JSON envelope:
+所有成功的 API 响应均使用以下 JSON 格式：
 
 ```json
 {
@@ -430,22 +431,22 @@ All successful API responses use a JSON envelope:
 }
 ```
 
-The frontend helper in `src/lib/api.ts` unwraps `data` and throws an error when the response is not successful.
+前端辅助模块 `src/lib/api.ts` 会解析 `data` 字段，并在请求失败时抛出错误。
 
-### Task endpoints
+### 任务接口
 
-| Method | Route | Description |
+| 方法 | 路由 | 说明 |
 | --- | --- | --- |
-| `GET` | `/api/tasks` | List tasks. Supports filters. |
-| `GET` | `/api/tasks/:id` | Open the full record and its revision. |
-| `POST` | `/api/tasks` | Create a task. Retry a create with the same `Idempotency-Key`. |
-| `PATCH` | `/api/tasks/:id` | Update a task. |
-| `DELETE` | `/api/tasks/:id` | Delete a task. |
-| `PATCH` | `/api/tasks/:id/toggle` | Complete or reopen a task. |
+| `GET` | `/api/tasks` | 列出任务，支持筛选。 |
+| `GET` | `/api/tasks/:id` | 获取完整记录和版本号。 |
+| `POST` | `/api/tasks` | 创建任务。使用相同的 `Idempotency-Key` 重试创建请求。 |
+| `PATCH` | `/api/tasks/:id` | 更新任务。 |
+| `DELETE` | `/api/tasks/:id` | 删除任务。 |
+| `PATCH` | `/api/tasks/:id/toggle` | 完成或重新打开任务。 |
 
-Use `If-Match` with the displayed revision for a conditional edit or deletion. A successful mutation can return an `undoToken`. Send it to `POST /api/undo/:token` to restore the previous state. A conflicting revision or a later change to a recurring successor returns HTTP 409.
+条件更新或删除时，请使用显示的版本号设置 `If-Match`。成功修改后可能会返回 `undoToken`，将它发送到 `POST /api/undo/:token` 可恢复之前的状态。版本冲突或重复任务后续项已被更改时，会返回 HTTP 409。
 
-List requests support `kind=planner` and `kind=vault`, `summary=true` for short excerpts, and `q` for full-text matching. Other filters include
+列表请求支持 `kind=planner` 和 `kind=vault`；使用 `summary=true` 获取简短摘要，使用 `q` 进行全文匹配。其他筛选参数包括：
 
 - `sectionId`;
 - `status`;
@@ -457,124 +458,127 @@ List requests support `kind=planner` and `kind=vault`, `summary=true` for short 
 - `unscheduled=true`;
 - `includeDone=true`.
 
-### Section endpoints
+### 分类接口
 
-| Method | Route | Description |
+| 方法 | 路由 | 说明 |
 | --- | --- | --- |
-| `GET` | `/api/sections` | List sections with pending counts. |
-| `POST` | `/api/sections` | Create a section. |
-| `PATCH` | `/api/sections/:id` | Update a section. |
-| `DELETE` | `/api/sections/:id` | Delete a section and unassign its tasks. |
+| `GET` | `/api/sections` | 列出分类及其待办数量。 |
+| `POST` | `/api/sections` | 创建分类。 |
+| `PATCH` | `/api/sections/:id` | 更新分类。 |
+| `DELETE` | `/api/sections/:id` | 删除分类并取消任务的分类分配。 |
 
-### Stats endpoints
+### 统计接口
 
-| Method | Route | Description |
+| 方法 | 路由 | 说明 |
 | --- | --- | --- |
-| `GET` | `/api/stats/overview?days=180` | Return heatmap data, section stats and totals. |
+| `GET` | `/api/stats/overview?days=180` | 返回热力图数据、分类统计和汇总。 |
 
-The `days` parameter is capped to a safe range. The stats endpoint calculates:
+`days` 参数限制在安全范围内。统计接口会计算：
 
-- completed tasks per day;
-- completed tasks today;
-- completed tasks in the last seven local calendar days;
-- pending task total;
-- current completion streak;
-- top active section.
+- 每日完成任务数；
+- 今日完成任务数；
+- 本地日历最近七天的已完成任务数；
+- 待办任务总数；
+- 当前连续完成天数；
+- 任务最多的分类。
 
 ---
 
-## Keyboard shortcuts
+<a id="keyboard-shortcuts"></a>
+## 键盘快捷键
 
-Tasker includes global keyboard shortcuts and hovered-task shortcuts.
+Tasker 提供全局快捷键和任务快捷键。
 
-### Navigation
+### 导航
 
-Number keys move between navigation items:
+数字键可切换导航项：
 
-| Shortcut | Action |
+| 快捷键 | 操作 |
 | --- | --- |
-| `1` | First navigation item. |
-| `2` | Second navigation item. |
-| `3` | Third navigation item. |
-| `...` | Continue through the sidebar items. |
-| `0` | Tenth navigation item. |
+| `1` | 第一个导航项。 |
+| `2` | 第二个导航项。 |
+| `3` | 第三个导航项。 |
+| `...` | 依次切换侧边栏导航项。 |
+| `0` | 第十个导航项。 |
 
-### Global shortcuts
+### 全局快捷键
 
-| Shortcut | Action |
+| 快捷键 | 操作 |
 | --- | --- |
-| `?` | Show all shortcuts. |
-| `Ctrl + Shift + A` | Quick add new task. |
-| `Ctrl + Shift + P` | Open Plan My Day. |
-| `Ctrl + K` | Open search. |
-| `Ctrl + R` | Configure recurrence for the focused or hovered task. |
-| `Ctrl + Z` | Undo last task action. |
-| `V` | Show/hide completed tasks. |
+| `?` | 显示全部快捷键。 |
+| `Ctrl + Shift + A` | 快速添加任务。 |
+| `Ctrl + Shift + P` | 打开“规划今日”。 |
+| `Ctrl + K` | 打开搜索。 |
+| `Ctrl + R` | 为当前聚焦或悬停的任务设置重复规则。 |
+| `Ctrl + Z` | 撤销上一个任务操作。 |
+| `V` | 显示或隐藏已完成任务。 |
 
-### Hovered task shortcuts
+### 任务快捷键
 
-These shortcuts apply to the focused task or the task under the pointer. Text inputs and open dialogs keep their own keyboard controls.
+这些快捷键作用于当前聚焦或鼠标悬停的任务。文本输入框和已打开的对话框保留各自的键盘操作。
 
-| Shortcut | Action |
+| 快捷键 | 操作 |
 | --- | --- |
-| `Space` | Complete or reopen hovered task. |
-| `H` | Move hovered task to today. |
-| `M` | Move hovered task to tomorrow. |
-| `Delete` | Delete hovered task. |
+| `Space` | 完成或重新打开悬停任务。 |
+| `H` | 将悬停任务移至今天。 |
+| `M` | 将悬停任务移至明天。 |
+| `Delete` | 删除悬停任务。 |
 
-Shortcuts can be customized in the Shortcuts view and are stored in browser `localStorage`.
+可在“快捷键”视图中自定义快捷键，设置会保存在浏览器的 `localStorage` 中。
 
 ---
 
-## Local setup
+<a id="local-setup"></a>
+## 本地配置
 
-For schema upgrades and the disposable Chromium test suite, see the [local development guide](./tasker-web/README.md).
+有关数据库结构升级和一次性 Chromium 测试套件，请参阅[本地开发指南](./tasker-web/README.md)。
 
-### Requirements
+### 环境要求
 
-Install:
+请安装：
 
 - Node.js;
 - npm;
 - a Cloudflare account if you want to use D1/Pages locally or deploy;
 - Wrangler, installed through the project dev dependencies.
 
-The repository uses Vite, TypeScript and Wrangler from `tasker-web/package.json`.
+项目使用 `tasker-web/package.json` 中定义的 Vite、TypeScript 和 Wrangler。
 
-### Clone the repository
+### 克隆仓库
 
 ```bash
 git clone https://github.com/Dalvelac/Tasker.git
 cd Tasker/tasker-web
 ```
 
-### Install dependencies
+### 安装依赖
 
 ```bash
 npm install
 ```
 
-### Check the project builds
+### 构建项目
 
 ```bash
 npm run build
 ```
 
-This runs TypeScript build checks and then builds the Vite app into `dist/`.
+该命令会先执行 TypeScript 构建检查，再将 Vite 应用构建到 `dist/`。
 
 ---
 
-## Database setup
+<a id="database-setup"></a>
+## 数据库配置
 
-Tasker uses Cloudflare D1.
+Tasker 使用 Cloudflare D1。
 
-The app expects a D1 binding named:
+应用需要名为以下名称的 D1 绑定：
 
 ```txt
 DB
 ```
 
-The current Wrangler configuration uses:
+当前 Wrangler 配置如下：
 
 ```toml
 [[d1_databases]]
@@ -582,82 +586,82 @@ binding = "DB"
 database_name = "tasker-db"
 ```
 
-### Create a D1 database
+### 创建 D1 数据库
 
-If you are setting up your own copy, create a D1 database:
+如果要部署自己的副本，请创建 D1 数据库：
 
 ```bash
 npx wrangler login
 npx wrangler d1 create tasker-db
 ```
 
-Wrangler will return a `database_id`. Put that value in `tasker-web/wrangler.toml`.
+Wrangler 会返回 `database_id`。请将该值填入 `tasker-web/wrangler.toml`。
 
-### Apply the schema locally
+### 在本地应用数据库结构
 
 ```bash
 npx wrangler d1 execute tasker-db --local --file=./schema.sql
 ```
 
-### Apply the schema remotely
+### 在远程应用数据库结构
 
 ```bash
 npx wrangler d1 execute tasker-db --remote --file=./schema.sql
 ```
 
-Run the remote command before using the production deployment for the first time.
+首次使用生产部署前，请运行远程命令。
 
 ---
 
-## Running locally
+<a id="running-locally"></a>
+## 本地运行
 
-There are two useful local development modes.
+本地开发有两种常用模式。
 
-### 1. Vite with the local API
+### 1. Vite 配合本地 API
 
 For a new local database, run `npm run db:init` once from `tasker-web/`.
 For an existing database, apply only its missing migrations instead.
 
-Start the API in one terminal:
+在一个终端中启动 API：
 
 ```bash
 npm run dev:api
 ```
 
-Start Vite in another terminal:
+在另一个终端中启动 Vite：
 
 ```bash
 npm run dev
 ```
 
-Open the Vite URL, normally http://localhost:5173. Vite forwards `/api/...`
-to the Pages Functions server on 127.0.0.1:8788. Keep both terminals running
-to import and save notes, with frontend hot reload.
+打开 Vite 地址，通常为 http://localhost:5173。Vite 会将 `/api/...`
+转发至 127.0.0.1:8788 上的 Pages Functions 服务。要导入和保存笔记，请保持两个终端运行；前端支持热更新。
 
-### 2. Full Cloudflare Pages local mode
+### 2. 完整的 Cloudflare Pages 本地模式
 
-Build the frontend first:
+先构建前端：
 
 ```bash
 npm run build
 ```
 
-Then run Pages locally:
+然后在本地运行 Pages：
 
-Stop `dev:api` first if it is using port 8788.
+如果 `dev:api` 正在使用 8788 端口，请先停止该服务。
 
 ```bash
 npx wrangler pages dev dist
 ```
 
-This is the preferred local mode when testing:
+测试以下内容时，建议使用此本地模式：
 
 - Pages Functions;
 - D1 access;
 - API routes;
 - frontend/backend integration.
 
-If D1 is not available locally, make sure:
+如果本地无法使用 D1，请确认：
 
 1. `wrangler.toml` exists in `tasker-web/`;
 2. the D1 binding is named `DB`;
@@ -665,21 +669,22 @@ If D1 is not available locally, make sure:
 
 ---
 
-## Deployment
+<a id="deployment"></a>
+## 部署
 
-Tasker does not require a traditional server if it is deployed to Cloudflare Pages.
+部署到 Cloudflare Pages 后，Tasker 无需传统服务器。
 
-This is recommended if you do not have your own server running 24/7.
+如果没有全天候运行的自有服务器，建议使用此方案。
 
-Cloudflare Pages can host:
+Cloudflare Pages 可托管：
 
 - the static Vite frontend;
 - the backend API through Pages Functions;
 - the database through Cloudflare D1 bindings.
 
-This means you can run the whole application without maintaining a VPS, reverse proxy, SSL certificates, system services or a continuously running Node.js process.
+因此无需维护 VPS、反向代理、SSL 证书、系统服务或常驻 Node.js 进程，即可运行整个应用。
 
-### Deploy with Wrangler Direct Upload
+### 使用 Wrangler 直接上传部署
 
 From `tasker-web/`:
 
@@ -688,9 +693,9 @@ npm run build
 npx wrangler pages deploy dist --project-name tasker-web
 ```
 
-After deployment, Cloudflare will provide a `*.pages.dev` URL.
+部署完成后，Cloudflare 会提供一个 `*.pages.dev` 地址。
 
-### Add a custom domain
+### 添加自定义域名
 
 In Cloudflare:
 
@@ -701,15 +706,15 @@ Workers & Pages
 → Add custom domain
 ```
 
-Example custom domain:
+自定义域名示例：
 
 ```txt
 tasker.m4cro.dev
 ```
 
-If the domain is managed by Cloudflare, the DNS record can usually be created automatically.
+如果域名托管在 Cloudflare，通常可以自动创建 DNS 记录。
 
-If it must be created manually, use a CNAME record:
+如果需要手动创建，请添加 CNAME 记录：
 
 ```txt
 Type: CNAME
@@ -719,44 +724,45 @@ Proxy: enabled
 TTL: Auto
 ```
 
-### Update an existing deployment
+### 更新现有部署
 
-Whenever the code changes:
+代码更改后运行：
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name tasker-web
 ```
 
-### Optional: GitHub Actions deployment
+### 可选：通过 GitHub Actions 部署
 
-If Cloudflare's GitHub integration is not used, GitHub Actions can deploy through Wrangler Direct Upload.
+如果未使用 Cloudflare 的 GitHub 集成，可通过 GitHub Actions 和 Wrangler 直接上传进行部署。
 
-A typical workflow is:
+常见流程如下：
 
 1. push to `main`;
 2. install dependencies;
 3. run `npm run build`;
 4. run `wrangler pages deploy dist` using Cloudflare secrets.
 
-Required GitHub Actions secrets usually include:
+通常需要配置以下 GitHub Actions 密钥：
 
 - `CLOUDFLARE_API_TOKEN`;
 - `CLOUDFLARE_ACCOUNT_ID`.
 
-Do not commit Cloudflare API tokens to the repository.
+请勿将 Cloudflare API 令牌提交到仓库。
 
 ---
 
-## Privacy and security
+<a id="privacy-and-security"></a>
+## 隐私与安全
 
-This repository can be public, but the deployed app should be protected if it contains personal tasks or calendar data.
+仓库可以公开，但如果部署的应用包含个人任务或日历数据，应当启用访问保护。
 
-### Recommended production protection
+### 生产环境保护建议
 
-Use Cloudflare Access in front of the deployed app.
+在部署的应用前启用 Cloudflare Access。
 
-Recommended setup:
+建议配置：
 
 ```txt
 tasker.m4cro.dev
@@ -765,14 +771,14 @@ tasker.m4cro.dev
 → Tasker app
 ```
 
-For a private personal deployment, use one of these:
+个人私有部署可选择以下任一种方式：
 
 - Cloudflare Access with email OTP allowlisted to your exact email;
 - Cloudflare Access with GitHub/Google login;
 - Cloudflare Access combined with strong 2FA/passkeys on the identity provider;
 - Cloudflare WARP/device posture checks for stricter device-based access.
 
-### Protect the Pages domain too
+### 同时保护 Pages 域名
 
 If the app is available at both:
 
@@ -781,13 +787,13 @@ tasker.m4cro.dev
 tasker-web.pages.dev
 ```
 
-make sure the `*.pages.dev` hostname is also protected or disabled where possible.
+请确保 `*.pages.dev` 域名也受到保护，或在可能时将其禁用。
 
-Otherwise, the custom domain may be protected while the raw Pages URL remains accessible.
+否则，自定义域名可能受到了保护，而原始 Pages 地址仍可访问。
 
-### Do not commit secrets
+### 不要提交密钥或隐私数据
 
-Never commit:
+请勿提交：
 
 - `.env`;
 - `.dev.vars`;
@@ -798,7 +804,7 @@ Never commit:
 - local SQLite files;
 - private notes or real exported task data.
 
-Recommended `.gitignore` entries:
+建议在 `.gitignore` 中添加：
 
 ```gitignore
 node_modules
@@ -811,13 +817,14 @@ dist
 *.sqlite3
 ```
 
-The D1 `database_id` in Wrangler config is not a password by itself, but Cloudflare API tokens and account credentials must always remain private.
+Wrangler 配置中的 D1 `database_id` 本身不是密码，但 Cloudflare API 令牌和账户凭据必须保密。
 
 ---
 
-## Development workflow
+<a id="development-workflow"></a>
+## 开发流程
 
-A simple workflow for local development:
+本地开发的基本流程：
 
 ```bash
 cd tasker-web
@@ -826,7 +833,7 @@ npm run build
 npx wrangler pages dev dist
 ```
 
-A simple workflow for deployment:
+部署的基本流程：
 
 ```bash
 cd tasker-web
@@ -834,7 +841,7 @@ npm run build
 npx wrangler pages deploy dist --project-name tasker-web
 ```
 
-A simple Git workflow:
+Git 基本流程：
 
 ```bash
 git add .
@@ -844,41 +851,43 @@ git push origin main
 
 ---
 
-## Design system
+<a id="design-system"></a>
+## 设计系统
 
-Tasker uses a dark productivity-dashboard theme.
+Tasker 使用深色效率面板主题。
 
-Main tokens include:
+主要设计变量如下：
 
 | Token | Value |
 | --- | --- |
-| Background | `#0b0f14` |
-| Secondary background | `#111827` |
-| Card | `#161e2e` |
-| Card hover | `#1e293b` |
-| Border | `#2a3441` |
-| Primary text | `#e5e7eb` |
-| Secondary text | `#9ca3af` |
-| Accent | `#38bdf8` |
-| Success | `#22c55e` |
-| Warning | `#f59e0b` |
-| Danger | `#ef4444` |
-| Urgent | `#f43f5e` |
+| 背景 | `#0b0f14` |
+| 次级背景 | `#111827` |
+| 卡片 | `#161e2e` |
+| 卡片悬停 | `#1e293b` |
+| 边框 | `#2a3441` |
+| 主文字 | `#e5e7eb` |
+| 次级文字 | `#9ca3af` |
+| 强调色 | `#38bdf8` |
+| 成功 | `#22c55e` |
+| 警告 | `#f59e0b` |
+| 危险 | `#ef4444` |
+| 紧急 | `#f43f5e` |
 
-Fonts:
+字体：
 
-- `Inter` for the main interface;
-- `JetBrains Mono` for technical metadata, dates, times and statistics.
+- 主界面使用 `Inter`；
+- 技术元数据、日期、时间和统计数据使用 `JetBrains Mono`。
 
-The productivity heatmap uses GitHub-style contribution colors.
+效率热力图使用 GitHub 风格的贡献颜色。
 
 ---
 
-## Troubleshooting
+<a id="troubleshooting"></a>
+## 故障排查
 
 ### `npm run build` fails
 
-Check:
+请检查：
 
 ```bash
 npm install
@@ -886,25 +895,25 @@ npm run lint
 npm run build
 ```
 
-Common causes:
+常见原因：
 
 - missing dependencies;
 - TypeScript errors;
 - incorrect imports;
 - files renamed without updating imports.
 
-### API requests fail locally
+### 本地 API 请求失败
 
-If `/api/...` routes fail in Vite mode, use Cloudflare Pages local mode instead:
+如果 Vite 模式下 `/api/...` 路由请求失败，请改用 Cloudflare Pages 本地模式：
 
 ```bash
 npm run build
 npx wrangler pages dev dist
 ```
 
-### D1 binding is missing
+### 缺少 D1 绑定
 
-Make sure:
+请确认：
 
 - `wrangler.toml` is inside `tasker-web/`;
 - the binding is named `DB`;
@@ -912,33 +921,33 @@ Make sure:
 - the schema has been applied;
 - you are running commands from `tasker-web/`.
 
-### Tables do not exist
+### 数据表不存在
 
-Apply the schema:
+应用数据库结构：
 
 ```bash
 npx wrangler d1 execute tasker-db --local --file=./schema.sql
 ```
 
-For production:
+生产环境请运行：
 
 ```bash
 npx wrangler d1 execute tasker-db --remote --file=./schema.sql
 ```
 
-### Custom domain works but is not private
+### 自定义域名可访问但未启用私有保护
 
-Add a Cloudflare Access application for the custom domain.
+为自定义域名添加 Cloudflare Access 应用。
 
-Also check the raw Pages domain:
+同时检查原始 Pages 域名：
 
 ```txt
 tasker-web.pages.dev
 ```
 
-If it loads without authentication, protect that hostname too.
+如果该域名无需身份验证即可访问，也请为其启用保护。
 
-### Changes are not visible after deployment
+### 部署后看不到更改
 
 Run:
 
@@ -947,36 +956,37 @@ npm run build
 npx wrangler pages deploy dist --project-name tasker-web
 ```
 
-Then hard refresh the browser or clear the Cloudflare/browser cache if needed.
+然后强制刷新浏览器；如有需要，请清除 Cloudflare 或浏览器缓存。
 
 ---
 
-## Roadmap
+<a id="roadmap"></a>
+## 路线图
 
-Possible future improvements:
+未来可能的改进：
 
-- drag and drop tasks between days;
-- richer calendar week/day views;
-- better recurrence rules with custom weekdays;
-- tag UI and tag-based filtering;
-- import/export JSON;
-- recurring task series management;
-- reminders and notifications;
-- mobile-first improvements;
-- Cloudflare Access identity display inside the app;
-- GitHub Actions deployment workflow;
-- optional Google Calendar integration;
-- ESP32 desk dashboard integration;
-- AI-assisted planning.
-
----
-
-## License
-
-AGPL-3.0
+- 在不同日期间拖放任务；
+- 更丰富的日历周视图和日视图；
+- 支持自定义星期的重复规则；
+- 标签界面和基于标签的筛选；
+- JSON 导入/导出；
+- 重复任务系列管理；
+- 提醒和通知；
+- 优化移动端体验；
+- 在应用中显示 Cloudflare Access 身份；
+- GitHub Actions 部署流程；
+- 可选的 Google 日历集成；
+- ESP32 桌面面板集成；
+- AI 辅助计划。
 
 ---
 
-## Author
+## 许可证
+
+AGPL-3.0 开源许可证
+
+---
+
+## 作者
 
 Built by [Daniel Alves](https://github.com/Dalvelac).

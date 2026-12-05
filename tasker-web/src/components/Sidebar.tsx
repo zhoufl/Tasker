@@ -26,7 +26,7 @@ export function Sidebar({ activeView, onNavigate }: SidebarProps) {
         <div className="sidebar__mark" aria-hidden="true" />
         <div>
           <h1 className="sidebar__title">Tasker</h1>
-          <p className="sidebar__subtitle">private planner</p>
+          <p className="sidebar__subtitle">私人计划管理</p>
         </div>
       </div>
 
@@ -36,9 +36,9 @@ export function Sidebar({ activeView, onNavigate }: SidebarProps) {
         aria-controls="main-nav"
         onClick={() => setMenu(!menu)}
       >
-        Menu
+        菜单
       </button>
-      <nav id="main-nav" className={'sidebar__nav' + (menu ? ' is-open' : '')} aria-label="Main navigation">
+      <nav id="main-nav" className={'sidebar__nav' + (menu ? ' is-open' : '')} aria-label="主导航">
         {navigationGroups.map((group) => {
           const isOpen = openGroups[group.id]
           const hasActiveItem = group.items.some((item) => item.id === activeView)

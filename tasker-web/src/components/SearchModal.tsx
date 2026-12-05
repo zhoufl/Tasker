@@ -11,18 +11,18 @@ export function SearchModal({ tasks, onClose }: { tasks: Task[]; onClose: () => 
   const response = useSearch(query)
   const results = query.trim() ? (response?.rows ?? []) : tasks.slice(0, 12)
   return (
-    <Dialog wide label="Search tasks and notes" onClose={onClose}>
+    <Dialog wide label="搜索任务和笔记" onClose={onClose}>
       <div className="modal-header">
-        <h2>Search tasks and notes</h2>
+        <h2>搜索任务和笔记</h2>
         <button className="button" onClick={onClose}>
-          Close
+          关闭
         </button>
       </div>
       <input
         className="field search-field"
-        aria-label="Search tasks and notes"
+        aria-label="搜索任务和笔记"
         data-initial-focus
-        placeholder="Search titles, notes, or sections…"
+        placeholder="搜索标题、备注或分类…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
@@ -52,7 +52,7 @@ export function SearchModal({ tasks, onClose }: { tasks: Task[]; onClose: () => 
             >
               <div>
                 <strong>{task.title}</strong>
-                <span>{task.notes || task.source_path || task.section_name || 'Inbox'}</span>
+                <span>{task.notes || task.source_path || task.section_name || '收集箱'}</span>
               </div>
               <span className="pill">{task.kind === 'note' ? 'Note' : effectiveStatus(task,todayKey())}</span>
             </a>
@@ -61,7 +61,7 @@ export function SearchModal({ tasks, onClose }: { tasks: Task[]; onClose: () => 
       </div>
       {response?.error && <p role="alert">{response.error}</p>}
       {!results.length && !response?.error && (
-        <p role="status">{query && !response ? 'Searching…' : 'No matching records.'}</p>
+        <p role="status">{query && !response ? '正在搜索…' : '没有匹配的记录。'}</p>
       )}
     </Dialog>
   )

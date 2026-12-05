@@ -21,18 +21,18 @@ export function InboxView({ sections, tasks, onCreateTask, onDeleteTask, onToggl
     <section className="view">
       <div className="view-header">
         <div>
-          <p className="view-eyebrow">Inbox</p>
-          <h2 className="view-title">Quick capture</h2>
-          <p className="view-description">{inboxTasks.length} pending tasks without a final section.</p>
+          <p className="view-eyebrow">收集箱</p>
+          <h2 className="view-title">快速记录</h2>
+          <p className="view-description">{inboxTasks.length} 项尚未归类的待办任务。</p>
         </div>
       </div>
 
       <div className="content-grid">
         <div className="card card--pad">
-          <h3 className="card-title">Inbox tasks</h3>
+          <h3 className="card-title">收集箱任务</h3>
           <div className="task-list">
             {inboxTasks.length === 0 ? (
-              <EmptyState title="Inbox is empty" detail="Capture loose tasks here before organizing them." />
+              <EmptyState title="收集箱为空" detail="先把待整理的任务记录在这里。" />
             ) : (
               inboxTasks.map((task) => (
                 <TaskCard
@@ -49,8 +49,8 @@ export function InboxView({ sections, tasks, onCreateTask, onDeleteTask, onToggl
         </div>
 
         <aside className="card card--pad">
-          <h3 className="card-title">Capture</h3>
-          <TaskForm compact sections={sections} submitLabel="Add to inbox" onSubmit={onCreateTask} />
+          <h3 className="card-title">记录任务</h3>
+          <TaskForm compact sections={sections} submitLabel="添加到收集箱" onSubmit={onCreateTask} />
         </aside>
       </div>
     </section>

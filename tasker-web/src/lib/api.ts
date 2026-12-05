@@ -34,7 +34,7 @@ export async function apiRequest<T>(path: string, init?: RequestInit) {
 
   if (!response.ok) {
     const body = await readJson<{ error?: string }>(response, path).catch(() => ({} as { error?: string }))
-    const detail = body.error || 'The API could not complete the request. Check that the backend is running.'
+    const detail = body.error || 'API 无法完成请求，请检查后端服务是否正在运行。'
     throw new Error(`${init?.method ?? 'GET'} ${path} (${response.status}): ${detail}`)
   }
 
