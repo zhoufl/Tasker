@@ -9,3 +9,6 @@ dist/
 tasker-web/toimplement.md
 tasker-web/wrangler.toml
 .idea
+.workbuddy-ai
+tasker-web/outputs
+output

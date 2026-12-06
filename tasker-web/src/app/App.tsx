@@ -35,6 +35,8 @@ import { navigate, useRoute, viewUrl } from './routes'
 import { addDays, monthKey, todayKey } from '../lib/dates'
 import { useResource } from '../lib/useResource'
 import { isActionable } from '../../shared/planner'
+import { hasSentToday, loadNotificationSettings, markSentToday, sendFeishuMessage } from '../features/notifications/settings'
+import { NotificationSettingsView } from '../views/NotificationSettingsView'
 
 const loadTasks = () => listTasks({ includeDone: true, summary: true, kind: 'planner' })
 const loadNotes = () => listTasks({ includeDone: true, summary: true, kind: 'vault' })
@@ -309,6 +311,19 @@ export default function App() {
     setError(null)
   }
   const eligible = tasks.filter((task) => isActionable(task, today) || task.status === 'done')
+  useEffect(() => {
+    if (!taskData.value || !today) return
+    const settings = loadNotificationSettings()
+    if (!settings.dailyEnabled || hasSentToday(today)) return
+    const dueToday = taskData.value.filter((task) => task.date === today && task.status !== 'done' && task.kind === 'task')
+    markSentToday(today)
+    if (settings.browserEnabled && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('Tasker 今日任务', { body: dueToday.length ? dueToday.map((task) => task.title).slice(0, 8).join('\n') : '今天没有待办任务。' })
+    }
+    if (settings.feishuEnabled && settings.feishuWebhook.trim()) {
+      void sendFeishuMessage(settings.feishuWebhook.trim(), dueToday.map((task) => task.title)).catch(() => {})
+    }
+  }, [taskData.value, today])
   const visible = showCompleted ? eligible : eligible.filter((task) => task.status !== 'done')
   const common = { ...actions, sections, tasks: visible }
   const selected = dateParam(params.get('date'))
@@ -316,6 +331,7 @@ export default function App() {
   const detail = Number(params.get('task'))
   function render() {
     if (view === 'focus') return <PomodoroView />
+    if (view === 'notifications') return <NotificationSettingsView tasks={tasks} />
     if (view === 'shortcuts')
       return (
         <ShortcutsView

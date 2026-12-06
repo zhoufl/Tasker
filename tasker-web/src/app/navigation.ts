@@ -12,6 +12,7 @@ export type ViewId =
   | 'obsidian'
   | 'sections'
   | 'shortcuts'
+  | 'notifications'
 
 export type NavigationItem = {
   id: ViewId
@@ -59,7 +60,10 @@ export const navigationGroups: NavigationGroup[] = [
   {
     id: 'system',
     label: '系统',
-    items: [{ id: 'shortcuts', label: '快捷键', icon: '⌘' }],
+    items: [
+      { id: 'notifications', label: '通知设置', icon: '♧' },
+      { id: 'shortcuts', label: '快捷键', icon: '⌘' },
+    ],
   },
 ]
 

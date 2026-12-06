@@ -9,6 +9,50 @@
   padding: 18px;
 }
 
+.notification-settings {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.notification-settings h1,
+.notification-settings p {
+  margin: 0;
+}
+
+.notification-settings h1 {
+  font-size: 24px;
+}
+
+.notification-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.notification-setting span {
+  display: grid;
+}
+
+.notification-setting small,
+.notification-note,
+.notification-settings .muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.notification-webhook input {
+  width: 100%;
+}
+
+.notification-note {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
 .card-title {
   margin: 0 0 12px;
   color: var(--text-primary);
