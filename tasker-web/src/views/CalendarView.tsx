@@ -24,6 +24,11 @@ type CalendarViewProps = {
 const statuses: Array<'all' | TaskStatus> = ['all', 'pending', 'in_progress', 'done', 'cancelled', 'postponed']
 const priorities: Array<'all' | TaskPriority> = ['all', 'low', 'normal', 'high', 'urgent']
 
+function createRequestKey() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) => value.toString(16).padStart(2, '0')).join('')
+}
+
 export function CalendarView({ sections, tasks, onCreateTask, onImported, selectedDate, month, onSelect }: CalendarViewProps) {
   const [sectionId, setSectionId] = useState<number | null>(null)
   const [status, setStatus] = useState<'all' | TaskStatus>('all')
@@ -46,10 +51,12 @@ export function CalendarView({ sections, tasks, onCreateTask, onImported, select
 
   async function submitImport() {
     if (!file || importing) return
+    const key = requestKey || createRequestKey()
+    setRequestKey(key)
     setImporting(true)
     setImportError('')
     try {
-      const result = await importTasks(file, requestKey)
+      const result = await importTasks(file, key)
       setReport(result)
       await onImported(result)
     } catch (cause) {
@@ -130,7 +137,7 @@ export function CalendarView({ sections, tasks, onCreateTask, onImported, select
             onChange={(event) => {
               const next = event.target.files?.[0] ?? null
               setFile(next)
-              setRequestKey(next ? crypto.randomUUID() : '')
+              setRequestKey(next ? createRequestKey() : '')
               setReport(null)
               setImportError('')
             }}
